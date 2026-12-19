@@ -1,0 +1,2413 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>เครื่องคิดคะแนนฤกษ์</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:search" content="Thai-language scoring calculator that rates an auspicious date and time out of 10 and explains what it suits. It has forms for chart inputs, a history list, a client list, notes, and backup and GitHub sync tabs. Styled in burgundy and gold. Also known as an auspicious-time or muhurta score tool.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Sarabun:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;700&display=swap">
+<style>
+/* Layout: ใบคำนวณสองคอลัมน์ — ซ้ายคือแบบฟอร์ม 4 ส่วน, ขวาคือใบสรุปคะแนนที่ลอยตามหน้าจอ */
+:root{
+  --bg:#F7F1E6;--surface:#FFFAF1;--ink:#2B2118;--muted:#7A6A58;--line:#E2D4B8;
+  --accent:#6E1F16;--accent-soft:#F3E3BC;--gold:#B8862F;--good:#2F6B3F;--good-soft:#E3EBD3;
+  --bad:#A62B20;--bad-soft:#F6DDD3;--warn:#8A5A00;--warn-soft:#F7E6BE;
+  --f-body:"Sarabun","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-display:"Noto Serif Thai","Sarabun",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1B1410;--surface:#2B2118;--ink:#F3E9D6;--muted:#BCAA92;--line:#4A3A2B;
+  --accent:#E3BC70;--accent-soft:#4A3519;--gold:#D4A84F;--good:#7FC08D;--good-soft:#22331F;
+  --bad:#F0907F;--bad-soft:#4A1F1A;--warn:#E5B35A;--warn-soft:#3F2F12;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1B1410;--surface:#2B2118;--ink:#F3E9D6;--muted:#BCAA92;--line:#4A3A2B;
+  --accent:#E3BC70;--accent-soft:#4A3519;--gold:#D4A84F;--good:#7FC08D;--good-soft:#22331F;
+  --bad:#F0907F;--bad-soft:#4A1F1A;--warn:#E5B35A;--warn-soft:#3F2F12;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+h1{font:700 26px/1.3 var(--f-display);margin:0;text-wrap:balance}
+h2{font:700 18px/1.4 var(--f-display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0}
+.cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.side{position:sticky;top:16px}}
+.form{display:grid;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.max{font:500 13px var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.max b{color:var(--ink);font-size:15px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input[type=date],input[type=time],input[type=number],select,textarea,input[type=text]{
+  background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;width:100%}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.lunar{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-family:var(--f-display);font-weight:500}
+.lunar small{display:block;font:400 12px var(--f-body);color:var(--muted);margin-top:2px}
+.item{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.row .nm{flex:1 1 220px;min-width:0}
+.row .nm small{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:var(--bg);border:0;padding:5px 12px;cursor:pointer;font-size:13px;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true].p{background:var(--good);color:var(--surface)}
+.seg button[aria-pressed=true].h{background:var(--warn);color:var(--surface)}
+.seg button[aria-pressed=true].x{background:var(--bad);color:var(--surface)}
+.note{font-size:13px;padding:5px 8px}
+.btn{background:var(--ink);color:var(--surface);border:0;border-radius:7px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+details.set summary{cursor:pointer;color:var(--muted);font-size:13px}
+.wgrid{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.wgrid label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.wgrid input{width:72px}
+/* ใบสรุป */
+.score{text-align:center;padding:6px 0 2px}
+.score .n{font:700 64px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.score .of{color:var(--muted);font-size:14px}
+.verdict{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.v-good{background:var(--good-soft);color:var(--good)}.v-warn{background:var(--warn-soft);color:var(--warn)}.v-bad{background:var(--bad-soft);color:var(--bad)}.v-idle{background:var(--bg);color:var(--muted)}
+.bars{display:grid;gap:8px;margin:14px 0}
+.bar .lbl{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+.bar .tr{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:3px}
+.bar .fl{height:100%;background:var(--accent);width:0;transition:width .3s}
+.expl h3{font:600 14px var(--f-body);margin:12px 0 4px}
+.expl ul{margin:0;padding-left:18px;font-size:14px}
+.expl li{margin:2px 0}
+.expl .g{color:var(--good)}.expl .b{color:var(--bad)}
+.expl .cl-h{font:600 13px var(--f-body);margin:10px 0 2px;color:var(--muted,inherit);opacity:.8}
+.expl ul.cl{list-style:none;padding-left:0}
+.expl .cl li{display:flex;gap:8px;align-items:baseline}
+.expl .cl .ck{flex:none;font-size:16px;width:1.2em;text-align:center}
+.expl .cl li.ok .ck{color:var(--good)}.expl .cl li.no .ck{color:var(--bad)}.expl .cl li.no{color:var(--bad)}.expl .cl li.wait{opacity:.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cap{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bad-soft);color:var(--bad);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hint{font-size:12px;color:var(--muted)}
+.kali{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);display:grid;gap:6px}
+.kali h3{font:600 14px var(--f-body);margin:0}
+.krow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:14px}
+.krow.ev{border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+.krow.ev b{color:var(--accent)}
+.kmsg{font-size:13px;padding:6px 10px;border-radius:6px}
+.kmsg.good{background:var(--good-soft);color:var(--good)}.kmsg.bad{background:var(--bad-soft);color:var(--bad)}
+.jk-wrap:empty{display:none}
+.hdr-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.armed{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+.person{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:10px}
+.person input,.person select{background:var(--surface)}
+.person .pt{grid-column:1/-1;min-height:0}
+.person .pt:empty{display:none}
+.tmline{margin:0 0 6px;padding:8px 12px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+.tmline b{font:700 17px var(--f-display);font-variant-numeric:tabular-nums}
+.seg.wrap{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible}
+.seg.wrap button{border:1px solid var(--line);border-radius:7px}
+.story{margin:0 0 8px;font-size:14px;line-height:1.8}
+.story b{font-weight:600}
+.story-ul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.75}
+.story-ul li{margin:3px 0}
+.tk{display:grid;gap:6px}
+.tk-l{font-size:12px;color:var(--muted)}
+.chip.sm{padding:2px 10px;font-size:13px}
+.chip.kk[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+
+.jk{display:grid;gap:3px;padding:10px 12px;border-radius:8px;font-size:14px;border:1px solid}
+.jk.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.jk.good{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.jk.info{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.jk.wait{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.jk span{color:var(--ink)}
+.jk small{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.bar .fl{transition:none}}
+
+/* ราศีจักร (วงกลม) */
+.zw{position:relative;width:100%;aspect-ratio:1;line-height:1.15;color:var(--ink)}
+.zw svg{position:absolute;inset:0;width:100%;height:100%}
+.zr{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.zr .zrow{display:flex;justify-content:center;gap:.3em;line-height:1.2}
+.zr b{font:700 1em var(--f-display)}
+.zr b.lg,.zc-leg b.lg{color:var(--accent)}
+.zc-leg{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:8px;font-size:11.5px;color:var(--muted);justify-content:center}
+.zc-leg b{color:var(--ink);font-family:var(--f-display)}
+.cimg{margin:8px 0}.cimg img{max-width:100%;max-height:240px;border-radius:8px;border:1px solid var(--line);display:block}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+/* ใบส่งออก PDF — ธีมสว่างตายตัวไม่ขึ้นกับโหมดมืด */
+.pdfp{--ink:#2B2118;--muted:#7A6A58;--line:#E2D4B8;--surface:#FFFAF1;--accent:#6E1F16;--accent-soft:#F3E3BC;--good:#2F6B3F;--good-soft:#E3EBD3;--bad:#A62B20;--bad-soft:#F6DDD3;--warn:#8A5A00;--warn-soft:#F7E6BE;
+ width:794px;min-height:1123px;background:#fff;color:var(--ink);font:14px/1.65 var(--f-body);padding:44px 52px 40px;position:relative;box-sizing:border-box}
+.pdfp:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:#B8862F}
+.pdfp .eb{font:600 12px var(--f-body);letter-spacing:.18em;color:var(--accent);text-transform:uppercase}
+.pdfp h1{font:700 30px/1.3 var(--f-display);margin:2px 0 4px;color:var(--ink)}
+.pdfp .dt{font:500 15px var(--f-body);color:var(--ink)}.pdfp .lu{font-size:13px;color:var(--muted)}
+.pdfp .hr{height:1px;background:#D9BE86;margin:14px 0 18px}
+.pdfp .row{display:flex;gap:24px;align-items:center;justify-content:center}
+.pdfp .row>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.pdfp .zw{flex:none}
+.pdfp .side{gap:9px;position:static}
+.pdfp .bars{width:100%;max-width:290px;display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.pdfp .ring{position:relative;width:150px;height:150px;margin:0 auto}
+.pdfp .ring svg{position:absolute;left:0;top:0}
+.pdfp .ring svg{width:150px;height:150px}
+.pdfp .ring>div{position:absolute;left:0;top:0;width:150px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pdfp .ring .n{font:700 40px/1 var(--f-display)}.pdfp .ring .o{font-size:12px;color:var(--muted)}
+.pdfp .vd{text-align:center;font:700 16px var(--f-display);padding:5px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent);align-self:center}
+.pdfp .vd.good{background:var(--good-soft);color:var(--good)}.pdfp .vd.bad{background:var(--bad-soft);color:var(--bad)}
+.pdfp .bar{font-size:12.5px}.pdfp .bar .lb{display:flex;justify-content:space-between}
+.pdfp .bar .tr{height:7px;border-radius:9px;background:#EADFC9;overflow:hidden;margin-top:2px}.pdfp .bar .fl{height:100%;background:#B8862F;min-width:0}
+.pdfp .box{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#FFFAF1}
+.pdfp .box h3{font:700 12.5px var(--f-body);letter-spacing:.06em;color:var(--accent);margin:0 0 4px}
+.pdfp .own{font-size:13.5px;margin:2px 0}.pdfp .own small{color:var(--muted)}
+.pdfp .fit{margin-top:18px;border-radius:12px;padding:12px 16px;background:var(--accent-soft);border-left:5px solid var(--accent)}
+.pdfp .fit h3{font:700 12.5px var(--f-body);letter-spacing:.06em;color:var(--accent);margin:0}
+.pdfp .fit p{margin:2px 0 0;font:600 16px var(--f-display)}
+.pdfp h2{font:700 18px var(--f-display);margin:20px 0 6px;color:var(--ink)}
+.pdfp .story{margin:0 0 8px;text-wrap:pretty}.pdfp .story-ul{margin:0 0 8px;padding-left:20px}.pdfp .story-ul li{margin:2px 0}
+.pdfp b,.pdfp strong{color:var(--ink);font-weight:700}
+.pdfp .g{color:var(--good)}.pdfp .b{color:var(--bad)}
+.pdfp .sec-h{font:700 14px var(--f-display);margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.pdfp .sec-h span{font:500 12.5px var(--f-body);color:var(--muted)}
+.pdfp ul.cl{list-style:none;padding:0;margin:0}
+.pdfp .cl li{display:flex;gap:10px;align-items:flex-start;padding:3px 0;font-size:13.5px;line-height:1.5}
+.pdfp .ck{flex:none;width:19px;height:19px;border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--f-body);color:#fff;background:var(--good)}
+.pdfp li.no .ck{background:var(--bad)}.pdfp li.no{color:var(--bad)}.pdfp li.wait .ck{background:#BDAE97}.pdfp li.wait{color:var(--muted)}
+.pdfp li.half .ck{background:var(--warn)}
+.pdfp .ft{margin-top:22px;font-size:11.5px;color:var(--muted);text-align:center}
+.pdfhost{position:fixed;left:-12000px;top:0;width:794px;pointer-events:none}
+
+/* ปรับขนาดให้หน้า ๑ พอดีหน้าเดียว (เลือกระดับอัตโนมัติ) */
+.pdfp.l1{font-size:13px;line-height:1.55;padding:36px 48px 30px}.pdfp.l1 h1{font-size:27px}.pdfp.l1 .hr{margin:10px 0 12px}.pdfp.l1 .story{margin-bottom:6px}.pdfp.l1 h2{margin:12px 0 4px}.pdfp.l1 .fit{margin-top:12px;padding:9px 14px}
+.pdfp.l2{font-size:12.5px;line-height:1.5;padding:30px 44px 24px}.pdfp.l2 h1{font-size:25px}.pdfp.l2 .hr{margin:8px 0 10px}.pdfp.l2 .story{margin-bottom:5px}.pdfp.l2 h2{margin:9px 0 3px;font-size:16px}.pdfp.l2 .fit{margin-top:9px;padding:7px 12px}.pdfp.l2 .fit p{font-size:14.5px}.pdfp.l2 .side{gap:9px}.pdfp.l2 .box{padding:7px 12px}.pdfp.l2 .row{gap:20px}
+.pdfp.l3{font-size:12px;line-height:1.45;padding:26px 40px 20px}.pdfp.l3 h1{font-size:23px}.pdfp.l3 .hr{margin:6px 0 8px}.pdfp.l3 .story{margin-bottom:4px}.pdfp.l3 h2{margin:7px 0 2px;font-size:15px}.pdfp.l3 .fit{margin-top:7px;padding:6px 12px}.pdfp.l3 .fit p{font-size:14px}.pdfp.l3 .side{gap:6px}.pdfp.l3 .box{padding:5px 10px}.pdfp.l3 .row{gap:16px}.pdfp.l3 .story-ul{margin-bottom:4px}
+.pdfp.l2 .ring,.pdfp.l2 .ring svg,.pdfp.l2 .ring>div{width:130px;height:130px}.pdfp.l3 .ring,.pdfp.l3 .ring svg,.pdfp.l3 .ring>div{width:110px;height:110px}
+.pdfp.l2 .ring .n,.pdfp.l3 .ring .n{font-size:36px}.pdfp.l3 .ring .n{font-size:30px}
+.pdfp.l4{font-size:11.5px;line-height:1.4;padding:22px 38px 16px}.pdfp.l4 h1{font-size:21px}.pdfp.l4 .hr{margin:5px 0 6px}.pdfp.l4 .story{margin-bottom:3px}.pdfp.l4 h2{margin:5px 0 2px;font-size:14px}.pdfp.l4 .fit{margin-top:5px;padding:5px 10px}.pdfp.l4 .fit p{font-size:13px}.pdfp.l4 .side{gap:5px}.pdfp.l4 .box{padding:4px 9px}.pdfp.l4 .row{gap:14px}.pdfp.l4 .story-ul{margin-bottom:3px}.pdfp.l4 .ring,.pdfp.l4 .ring svg,.pdfp.l4 .ring>div{width:96px;height:96px}.pdfp.l4 .ring .n{font-size:26px}.pdfp.l4 .own{font-size:12px}
+.pdfp .ownwrap{margin-top:14px;text-align:center}.pdfp .ownwrap h3{font:700 12px var(--f-body);letter-spacing:.14em;color:var(--accent);margin:0 0 6px}
+.pdfp .ownrow{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.pdfp .pc{border:1px solid var(--line);border-radius:10px;padding:5px 18px;background:#FFFAF1;min-width:190px}
+.pdfp .pc b{display:block;font-size:14px}.pdfp .pc small{color:var(--muted);font-size:12px}
+.pdfp.l1 .ownwrap,.pdfp.l2 .ownwrap{margin-top:10px}.pdfp.l3 .ownwrap,.pdfp.l4 .ownwrap{margin-top:7px}.pdfp.l3 .pc,.pdfp.l4 .pc{padding:3px 14px}
+/* รอบปรับแต่งความสมส่วน */
+.pdfp .bars{max-width:236px;gap:5px}.pdfp .bar{font-size:11.5px}.pdfp .bar .tr{height:5px}
+.pdfp .ring,.pdfp .ring svg,.pdfp .ring>div{width:136px;height:136px}.pdfp .ring .n{font-size:36px}
+.pdfp .ownwrap{margin-top:12px}.pdfp .ownwrap h3{display:flex;align-items:center;gap:10px;justify-content:center}
+.pdfp .ownwrap h3:before,.pdfp .ownwrap h3:after{content:"";flex:0 0 60px;height:1px;background:#D9BE86}
+.pdfp .pc{background:#FFFAF1;border-color:#E2CDA0;border-radius:12px;padding:6px 22px}
+.pdfp .row{margin-top:2px}
+.pdfp.l2 .ring,.pdfp.l2 .ring svg,.pdfp.l2 .ring>div{width:120px;height:120px}.pdfp.l3 .ring,.pdfp.l3 .ring svg,.pdfp.l3 .ring>div{width:108px;height:108px}.pdfp.l4 .ring,.pdfp.l4 .ring svg,.pdfp.l4 .ring>div{width:96px;height:96px}
+.ntool{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ntool .nc{display:inline-flex;align-items:center;gap:6px}.ntool .nc span{width:12px;height:12px;border-radius:50%;display:inline-block}
+.note-ed{min-height:120px;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);line-height:1.7;outline:none}
+.note-ed:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.note-ed:empty:before{content:"พิมพ์หมายเหตุที่นี่…";color:var(--muted)}
+.note-view{border-left:3px solid var(--accent);padding:2px 0 2px 10px;margin:4px 0;font-size:14px}
+.pdfp .note{margin-top:12px;border-left:4px solid #B8862F;background:#FFFAF1;border-radius:0 10px 10px 0;padding:8px 14px}
+.pdfp .note h3{font:700 12px var(--f-body);letter-spacing:.1em;color:var(--accent);margin:0 0 3px}
+.pdfp .note .nb{font-size:13.5px;line-height:1.65}
+.pdfp.l3 .note,.pdfp.l4 .note{margin-top:7px;padding:5px 12px}.pdfp.l2 .note{margin-top:9px}
+.note-ed ul,.note-view ul,.pdfp .note ul{list-style:disc;padding-left:24px;margin:2px 0}
+.note-ed ol,.note-view ol,.pdfp .note ol{list-style:decimal;padding-left:26px;margin:2px 0}
+.note-ed li,.note-view li,.pdfp .note li{display:list-item;margin:1px 0}
+.ntool .nc span{box-shadow:0 0 0 1px var(--line)}
+.note-ed ul ul,.note-view ul ul,.pdfp .note ul ul,.note-ed ol ul,.note-view ol ul,.pdfp .note ol ul{list-style:circle}
+.note-ed ul ul,.note-ed ol ol,.note-view ul ul,.note-view ol ol,.pdfp .note ul ul,.pdfp .note ol ol{margin:1px 0}
+
+/* ===== ใบ PDF/รูปภาพ รูปแบบใหม่ (ฟอนต์ Sarabun อ่านง่าย) ===== */
+.pdfp{--f-pdf:"Sarabun","Noto Sans Thai","IBM Plex Sans Thai",system-ui,sans-serif;--f-body:var(--f-pdf);--f-display:var(--f-pdf);font-family:var(--f-pdf);font-size:15.5px;line-height:1.6}
+.pdfp h1,.pdfp h2,.pdfp h3{font-family:var(--f-pdf)}
+.pdfp.p1{display:flex;flex-direction:column;gap:.7em;padding:34px 42px 30px;font-size:16.5px;line-height:1.55}
+.pdfp.p1 .hd .eb{font-size:.78em;letter-spacing:.2em}
+.pdfp.p1 h1{font-size:2em;line-height:1.25;margin:0}
+.pdfp.p1 .dt{font-size:1.08em;font-weight:600}.pdfp.p1 .lu{font-size:.95em;color:var(--muted)}
+.pdfp.p1 .main{display:flex;gap:14px;align-items:stretch}
+.pdfp.p1 .lcol{flex:0 0 31%;display:flex;flex-direction:column;gap:.55em}
+.pdfp.p1 .ownh{text-align:center;font-weight:700;font-size:.78em;letter-spacing:.14em;color:var(--accent);display:flex;align-items:center;gap:8px}
+.pdfp.p1 .ownh:before,.pdfp.p1 .ownh:after{content:"";flex:1;height:1px;background:#D9BE86}
+.pdfp.p1 .pc{min-width:0;text-align:center;border:1px solid #E2CDA0;background:#FFFAF1;border-radius:12px;padding:.3em .5em}
+.pdfp.p1 .pc b{display:block;font-size:1em;font-weight:700;line-height:1.35}.pdfp.p1 .pc small{display:block;font-size:.78em;color:var(--muted);line-height:1.35}
+.pdfp.p1 .scw{display:flex;flex-direction:column;align-items:center;gap:.5em;margin-top:.2em}
+.pdfp.p1 .ring{position:relative}.pdfp.p1 .ring svg{position:absolute;left:0;top:0}.pdfp.p1 .ring>div{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pdfp.p1 .ring .n{font-size:2.3em;font-weight:700;line-height:1}.pdfp.p1 .ring .o{font-size:.75em;color:var(--muted)}
+.pdfp.p1 .vd{font-size:1.05em;font-weight:700;padding:.1em .9em;border-radius:99px}
+.pdfp.p1 .bars{width:100%;max-width:none;display:flex;flex-direction:column;gap:.45em;margin:.2em 0 0}
+.pdfp.p1 .bar{font-size:.84em}.pdfp.p1 .bar .tr{height:6px}
+.pdfp.p1 .rbox{flex:1;min-width:0;border:1.5px solid #C9A050;border-radius:12px;padding:.6em .8em;display:flex;flex-direction:column;gap:.4em;background:#fff}
+.pdfp.p1 .rbox h2{font-size:1.15em;font-weight:700;margin:0}
+.pdfp.p1 .rin{flex:1;display:flex;gap:12px;align-items:stretch}
+.pdfp.p1 .chw{flex:none;display:flex;align-items:center;justify-content:center}.pdfp.p1 .rin>.chw:only-child{flex:1}
+.pdfp.p1 .nochart{color:var(--muted);font-size:.9em}
+.pdfp.p1 .notep{flex:1;min-width:0;background:#F6ECD3;border-radius:10px;padding:.5em .75em}
+.pdfp.p1 .notep h3{font-size:1.02em;font-weight:700;margin:0 0 .15em;color:#2B2118;letter-spacing:0}
+.pdfp.p1 .notep .nb{font-size:.94em;line-height:1.55}
+.pdfp.p1 .banner{background:#F3E3BC;border-radius:8px;padding:.35em .9em;font-size:1.15em;font-weight:600;border-left:5px solid #B8862F}
+.pdfp.p1 .sumbox{flex:1;border:1.5px solid #C9A050;border-radius:12px;padding:.6em .9em .5em;background:#fff}
+.pdfp.p1 .sumbox h2{font-size:1.15em;font-weight:700;margin:0 0 .25em}
+.pdfp.p1 .story{margin:0 0 .5em;text-wrap:pretty}.pdfp.p1 .story-ul{margin:0 0 .5em;padding-left:1.3em}.pdfp.p1 .story-ul li{margin:.1em 0}
+.pdfp.p1 .ft{display:none}
+.pdfp.p1.l1{padding:30px 38px 26px;font-size:15.7px}.pdfp.p1.l2{padding:28px 36px 24px;font-size:14.9px}.pdfp.p1.l3{padding:26px 34px 22px;font-size:14.1px}.pdfp.p1.l4{padding:24px 32px 20px;font-size:13.4px}.pdfp.p1.l5{padding:22px 30px 18px;font-size:12.7px;line-height:1.45}
+.pdfp.p1.l3,.pdfp.p1.l4,.pdfp.p1.l5{gap:.55em}.pdfp.p1.l4 .story,.pdfp.p1.l5 .story{margin-bottom:.35em}
+.pdfp:not(.p1){font-size:15.5px}
+.pdfp.p1 .ring svg{width:100%;height:100%}
+</style>
+<style>
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 18px;font:600 16px/1.2 inherit;font-family:inherit;color:var(--muted,#667);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink,#2B2118);border-bottom-color:#B8862F}
+#kbp{display:grid;gap:14px}
+#kbp[hidden],#calcp[hidden]{display:none}
+.kbbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kbbar input{flex:1;min-width:180px}
+.kbn{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px}
+.kbn .kt{font:600 17px/1.3 inherit;font-family:inherit;width:100%;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:transparent;color:inherit}
+.kbn .kt:focus,.kbn .kb-b:focus{border-color:var(--line);background:var(--bg);outline:none}
+.kbn .kb-b{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px;font:16px/1.6 inherit;font-family:inherit;background:var(--bg);color:inherit;box-sizing:border-box}
+.kbn .kf{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#778}
+.kbn .kd{border:1px solid var(--line);background:none;border-radius:7px;padding:4px 12px;cursor:pointer;font-family:inherit;color:#a33}
+.kbn .kd.arm{background:#a33;color:#fff}
+.kbbar button.kadd{border:0;background:#B8862F;color:#fff;border-radius:8px;padding:9px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.kbbar input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:15px inherit;font-family:inherit;background:var(--bg);color:inherit}
+</style>
+<style>
+.kbgrid{display:grid;gap:14px}
+.kbn{background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:10px}
+.kbtop{display:flex;justify-content:flex-end;gap:8px}
+.kbtn,.kd{border:1px solid var(--line);background:none;border-radius:7px;padding:4px 12px;cursor:pointer;font-family:inherit;font-size:14px}
+.kh{font:700 20px/1.4 var(--f-display);text-align:center;margin:0}
+.kbe{line-height:1.8;font-size:17px;overflow-wrap:anywhere}
+.kbe ul{list-style:none;padding-left:4px;margin:2px 0}
+.kbe ul>li{display:list-item;position:relative;padding-left:1.5em;margin:2px 0}
+.kbe ul>li::before{content:"◎";position:absolute;left:0}
+.kbe ul ul{padding-left:1em}.kbe ul ul>li::before{content:"◦"}
+.kbe ol{list-style:decimal;padding-left:26px;margin:2px 0}
+.kbn .kbe.ke{min-height:140px;max-height:none}
+.kimgs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.kimgs img{max-width:100%;max-height:340px;border-radius:8px;border:1px solid var(--line)}
+.kim{position:relative}.kim img{max-height:150px}
+.kx{border:0;background:none;cursor:pointer;color:#a33;font-size:16px;line-height:1;padding:0 2px}
+.kim .kx{position:absolute;top:4px;right:4px;background:#fff;border-radius:50%;width:22px;height:22px;border:1px solid var(--line)}
+.kup{width:fit-content;cursor:pointer}
+.ktags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ktag{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 10px;font:14px inherit;font-family:inherit;cursor:pointer;color:#6E1F16}
+.ktag.on{background:#B8862F;color:#fff;border-color:#B8862F}
+.ktin{border:1px dashed var(--line);border-radius:999px;padding:3px 10px;font:14px inherit;font-family:inherit;background:transparent;min-width:170px}
+.kwarn{color:#a33;margin:0}.kwarn:empty{display:none}
+.kbn .kt{text-align:center;font-weight:700}
+.dock{position:sticky;top:0;z-index:20;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:6px 12px;box-shadow:0 4px 14px rgba(30,35,70,.12)}
+.dock[hidden]{display:none}
+.dkbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.dkbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkrow{display:flex;gap:18px;overflow-x:auto;padding:6px 0 4px}
+.dk{margin:0;flex:none;text-align:center}.dk figcaption{display:grid;min-height:2.7em;align-content:start;max-width:260px;font-size:13px;margin-bottom:2px}.dk figcaption small{color:var(--muted);font-size:11.5px}
+.dk .zw{margin:-17px auto -15px}
+.pchart{grid-column:1/-1;display:grid;gap:6px}.pcb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pcc{width:150px}.pcc .zw{max-width:150px}
+.dkrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible;padding:6px 0 4px;align-items:start}
+.dc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-width:0}
+.dc .hint{margin:auto}
+.dinfo{display:grid;gap:2px;justify-content:stretch;align-content:start;font-size:13.5px;text-align:left}
+.dinfo b{margin-top:4px;font-size:13px;color:var(--muted)}.dinfo b:first-child{margin-top:0}
+.dtot{font:700 18px var(--f-display)}
+@media(max-width:700px){.dkrow{grid-template-columns:1fr}}
+.dc{display:grid;gap:4px;justify-items:center;align-content:start;min-width:0}
+.dc .dt{font-size:14px}
+.dinfo{text-align:center;display:grid;gap:1px;font-size:13.5px;justify-items:center}
+.dinfo:empty{display:none}
+.dinfo b.rd,.rd{color:#A62B20;font-weight:700;margin:0;font-size:inherit}
+.dtot{font:700 15px var(--f-display);margin-top:2px}
+.kbgrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+@media(max-width:1000px){.kbgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.kbgrid{grid-template-columns:1fr}}
+.kbgrid .kbn.editing{grid-column:1/-1}
+.kbgrid>p{grid-column:1/-1}
+.wprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.wprow.wpy{border-color:#A62B20;background:#F6DDD3}.wprow.wpy b{color:#A62B20}
+.wprow select{width:auto}
+.hcard{gap:4px}.hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px}
+.hscore{font:700 24px var(--f-display);color:var(--accent)}.hscore small{font-size:13px;color:var(--muted)}
+.hl{font-size:14.5px}.hcard .actions{flex-wrap:wrap}
+#clp{display:grid;gap:14px}#clp[hidden]{display:none}#histp{display:grid;gap:14px}#histp[hidden]{display:none}
+.pdfp .l10pic{text-align:center;margin:6px 0 10px}.pdfp .l10pic img{max-width:100%;max-height:700px;border:1px solid #D6DAE6;border-radius:8px}
+
+/* ธีมตำราโบราณ: แดงเลือดหมู + ทอง */
+.btn{background:var(--accent);color:#FFFAF1}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#FFFAF1}
+.card{border-top:3px solid var(--gold)}
+h1,h2{color:var(--accent)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--gold)}
+.bar .fl{background:var(--gold)}
+.score .n{color:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#1B1410}}
+.pdfp h1,.pdfp h2{color:var(--accent)}
+.pdfp .sec-h{color:var(--accent);border-bottom-color:#D9BE86}
+.pdfp:before{background:linear-gradient(90deg,#6E1F16,#B8862F)}
+.thd{display:grid;grid-template-columns:64px minmax(0,1fr) 112px;gap:6px;align-items:center}.thd .thd-h{grid-column:1/-1;margin:0}
+.person label.f:has(.thd){grid-column:span 2}.thd select{padding-left:6px;padding-right:4px}
+.grid2{align-items:start}.person{align-items:start}label.f{align-content:start}
+.grid2>label.f:has(.thd){grid-column:span 2}
+.thd{grid-template-columns:60px minmax(0,1fr) 96px}.thd input,.thd select{height:40px;padding-top:0;padding-bottom:0}
+.person label.f:has(.thd){grid-column:span 2}
+.thd-h{min-height:1.2em}
+@media(max-width:520px){.grid2>label.f:has(.thd),.person label.f:has(.thd){grid-column:1/-1}}
+.grid2 input:not([type=hidden]),.grid2 select,.person input:not([type=hidden]),.person select{height:40px}
+.pe{display:grid;gap:8px;margin-top:8px}.perow{display:grid;grid-template-columns:auto minmax(0,1fr) 76px auto;gap:6px;align-items:center}
+.pemv{display:flex;gap:4px}.perow input{height:40px}.perow .btn.sm{padding:4px 8px}.btn[disabled]{opacity:.35;cursor:default}
+@media(max-width:560px){.perow{grid-template-columns:auto minmax(0,1fr) auto}.perow input[type=number]{grid-column:2}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>เครื่องคิดคะแนนฤกษ์</h1>
+    <p class="sub">กรอกข้อมูลทั้ง 4 ส่วน ระบบรวมคะแนนเต็ม 10 และสรุปว่าฤกษ์นี้เหมาะกับอะไร</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
+    <button type="button" role="tab" class="tab" data-tab="calc" aria-selected="true">คำนวณฤกษ์</button>
+    <button type="button" role="tab" class="tab" data-tab="hist" aria-selected="false">ประวัติฤกษ์</button>
+    <button type="button" role="tab" class="tab" data-tab="cl" aria-selected="false">รายชื่อลูกดวง</button>
+    <button type="button" role="tab" class="tab" data-tab="kb" aria-selected="false">บันทึกความรู้</button>
+    <button type="button" role="tab" class="tab" data-tab="sync" aria-selected="false">ซิงก์/สำรอง</button>
+  </nav>
+  <div id="dock" class="dock" hidden></div>
+  <section id="histp" hidden></section>
+  <section id="clp" hidden></section>
+  <section id="kbp" hidden></section>
+  <div class="cols" id="calcp">
+    <div class="form" id="form"></div>
+    <aside class="side"><div class="card" id="result"></div></aside>
+  </div>
+</div>
+<script>
+/* ฐานข้อมูลตั้งต้น: น้ำหนักแต่ละข้อ (รวมแต่ละส่วนตามคะแนนเต็ม) — ปรับได้ในหน้า "ปรับน้ำหนัก" */
+const SECTION_MAX = { day: 4, time: 3, star: 3 };
+const WD = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const ANIMALS = ['ชวด','ฉลู','ขาล','เถาะ','มะโรง','มะเส็ง','มะเมีย','มะแม','วอก','ระกา','จอ','กุน'];
+/* type: pf = ผ่าน/ไม่ผ่าน, pcf = ผ่าน/อนุโลม/ไม่ผ่าน, num = จักขุมายา 0-7 (1,2,3 ไม่ผ่าน)
+   crit: ข้อห้ามใหญ่ — ถ้าไม่ผ่านจะจำกัดคะแนนรวมไม่ให้เกิน CAP */
+const DAY_ITEMS = [
+ {k:'d7', t:'pf', n:'ไม่เป็นวันกาลีของวันเกิดเจ้างาน', w:.35},
+ {k:'d15', t:'auto', n:'วันงานไม่เป็นวันศัตรูของวันเกิดเจ้างาน', w:.30},
+ {k:'d1', t:'num', n:'จักขุมายา', w:.40},
+ {k:'d2', t:'auto', n:'ดิถีมหาสูญ', w:.40},
+ {k:'d3', t:'auto', n:'กระทิงวัน', w:.35},
+ {k:'d4', t:'auto', n:'ไม่เป็นดิถีอายกรรมพราย', w:.35},
+ {k:'d5', t:'pf', n:'ไม่เป็นวันดาวย้ายราศี (ยกเว้นดาว ๒)', w:.25},
+ {k:'d6', t:'pf', n:'ไม่เป็นวันคลาส', w:.25},
+ {k:'d8', t:'pf', n:'ไม่เป็นวันฤกษ์กระโดดและฤกษ์ซ้ำ', w:.20},
+ {k:'d9', t:'sel', n:'ฤกษ์บน (ฤกษ์จันทร์)', w:.25},
+ {k:'d10', t:'low', n:'ฤกษ์ล่าง (จันทรคติ)', w:.25},
+ {k:'d11', t:'pf', n:'อัคนิโรธน์', w:.30},
+ {k:'d12', t:'kal', n:'กาลโยค (วัน/ดิถี)', w:.25},
+ {k:'d14', t:'flo', n:'วันจม/ทรุด/ฟู/ลอย', w:.20},
+];
+const TIME_ITEMS = [
+ {k:'t9', t:'sel', n:'ลัคนาสถิตฤกษ์ (เช่น ราชาฤกษ์, มหัทธโนฤกษ์)', w:.50},
+ {k:'t1', t:'pf', n:'ลัคนาดวงฤกษ์สถิตราศีที่ดาวเจ้าเรือนไม่เป็นกาลีวันฤกษ์ และกาลีวันเกิดเจ้างาน', w:.80},
+ {k:'t2', t:'pf', crit:1, n:'ไม่วางลัคนาในนวางค์ขาด (นวางค์ที่ ๙ ของราศีกรกฎและพิจิก)', w:.70},
+ {k:'t3', t:'pf', n:'ไม่วางลัคนาในนวางค์กาลีวันดวงฤกษ์', w:.50},
+ {k:'t4', t:'pcf', n:'ไม่วางลัคนาในตรียางค์หรือนวางค์ลูกพิษ', w:.50},
+ {k:'t5', t:'pf', n:'ไม่วางลัคนาในนวางค์ต้องห้าม (ตามแผ่นสำเร็จในการให้ฤกษ์)', w:.50},
+ {k:'t6', t:'kb', n:'กาลโยค : ลัคนาราศี', w:.40},
+ {k:'t7', t:'kb', n:'กาลโยค : ยาม (เวลาฤกษ์)', w:.40},
+ {k:'t8', t:'kb', n:'กาลโยค : ฤกษ์', w:.40},
+ {k:'d13', t:'sap', n:'สัปตฤกษ์ (ดิถีเพียร)', w:.20},
+];
+/* จุดประสงค์ — น้ำหนักเป็นสัดส่วนสัมพัทธ์ ระบบปรับให้รวม 3.0 เอง */
+const PURPOSES_DEFAULT = [
+ {id:'house', name:'ขึ้นบ้านใหม่', items:[
+  {k:'s1', n:'ดาวมูละ (ดวงฤกษ์) ไม่เป็นอริ มรณะ วินาศ', w:7},
+  {k:'s2', n:'ดาวมูละ (ดวงฤกษ์) ไม่สัมพันธ์กับดาว ๐', w:6},
+  {k:'s3', n:'ดาว ๒ ไม่เป็นอริ มรณะ วินาศ', w:6},
+  {k:'s4', n:'ดาว ๒ ไม่สัมพันธ์กับดาว ๐', w:5},
+  {k:'s5', n:'ดาว ๕ ไม่เป็นอริ มรณะ วินาศ', w:6},
+  {k:'s6', n:'ดาว ๒ ไม่เป็น ๑๑ แก่ดาว ๘', w:5}]}
+];
+const JK_PENALTY = 0.7; /* จักขุมายาไม่ผ่าน หักจากคะแนนรวม */
+const DMS_PENALTY = 0.7; /* ดิถีมหาสูญไม่ผ่าน หักจากคะแนนรวม */
+const KR_PENALTY = 0.5;
+const AYK_PENALTY = 0.5; /* ดิถีอายกรรมพรายไม่ผ่าน หักจากคะแนนรวม */ /* กระทิงวันไม่ผ่าน หักจากคะแนนรวม */
+const WP_PENALTY = 1.0; /* ตรงวันพระ หักจากคะแนนรวม */
+const SKIP_PENALTY = 0.5; /* ไม่ได้ดูส่วนที่ ๓/๔ หักจากคะแนนรวมส่วนละเท่านี้ */
+const CAP = 5.0; /* เพดานคะแนนเมื่อพลาดข้อห้ามใหญ่ */
+const BANDS = [
+ {min:8.5, c:'v-good', t:'ฤกษ์ดีมาก', d:'ใช้ได้อย่างมั่นใจ'},
+ {min:7,   c:'v-good', t:'ฤกษ์ดี', d:'ใช้ได้ มีจุดเล็กน้อยให้เสริม'},
+ {min:5.5, c:'v-warn', t:'พอใช้', d:'ใช้ได้ถ้าเลือกไม่ได้ ควรเสริมจุดที่ไม่ผ่าน'},
+ {min:0,   c:'v-bad',  t:'ไม่แนะนำ', d:'ควรเลื่อนหาฤกษ์อื่น'},
+];
+
+/* ทักษา: วงรอบ 8 ตำแหน่ง (พุธ = พุธกลางวัน, ราหู = พุธกลางคืน) กาลกิณีคือตำแหน่งที่ 8 นับจากวันเกิด = วันก่อนหน้าในวง */
+const WDX = WD.concat(['พุธกลางคืน (ราหู)']);
+const TAKSA_CYCLE = ['อาทิตย์','จันทร์','อังคาร','พุธ','เสาร์','พฤหัสบดี','ราหู','ศุกร์'];
+const PLANET_NO = {'อาทิตย์':1,'จันทร์':2,'อังคาร':3,'พุธ':4,'พฤหัสบดี':5,'ศุกร์':6,'เสาร์':7,'ราหู':8};
+const kaliOf = d => TAKSA_CYCLE[(TAKSA_CYCLE.indexOf(d)+7)%8];
+const birthTaksa = i => i === 7 ? 'ราหู' : WD[i];
+const dayLabel = n => n === 'ราหู' ? 'พุธกลางคืน (ราหู)' : n === 'พุธ' ? 'พุธกลางวัน' : n;
+
+/* จักขุมายา: ๑-๓ ไม่ผ่าน, ๔-๗ และ ๐ ผ่าน (๐ กับ ๗ ใช้บทเดียวกัน) */
+const JK_SORP = 'ชื่อสรรพโชคอำพน คุ้มโทษเสนียดจัญไรได้ดี ทำการมงคลดี';
+const JAKKHU = {
+ 0:{nm:'สรรพโชค', ok:1, lab:'๐ หรือ ๗', v:JK_SORP},
+ 1:{nm:'อุบาทว์', ok:0, lab:'๑', v:'อุบาทว์ร้ายห้ามทำการมิดี จะตกยากเข็ญใจไร้สมบัติ'},
+ 2:{nm:'กาลกิณี', ok:0, lab:'๒', v:'กาลกิณี แม้นการอันมี ท่านบ่อห่อนเอาเป็น ถ้าทำการจะยากจน'},
+ 3:{nm:'มฤตยู', ok:0, lab:'๓', v:'มฤตยู ครูให้เว้น มักเกิดเจ็บไข้และเป็นทุกข์ลำบากนัก'},
+ 4:{nm:'สิทธิ', ok:1, lab:'๔', v:'ชื่อสิทธิ สรรพสารพัดดี ทำการแล้วดีมีลาภ'},
+ 5:{nm:'สวัสดี', ok:1, lab:'๕', v:'ชื่อสวัสดี ทำการดี สำเร็จทุกสิ่งประการ'},
+ 6:{nm:'อำมฤต', ok:1, lab:'๖', v:'ชื่ออำมฤตโชคดีทุกอย่าง ให้ทำการแรกนาหว่านพืชเป็นผล'},
+ 7:{nm:'สรรพโชค', ok:1, lab:'๐ หรือ ๗', v:JK_SORP},
+};
+
+/* ดิถีมหาสูญ: ห้ามเมื่อค่ำ (ทั้งขึ้นและแรม) ตรงกับตาราง — เกณฑ์ ๑ ตามเดือนจันทรคติ, เกณฑ์ ๒ ตามราศีที่ดาว ๑ สถิต */
+const SIGNS = ['เมษ','พฤษภ','มิถุน','กรกฎ','สิงห์','กันย์','ตุลย์','พิจิก','ธนู','มังกร','กุมภ์','มีน'];
+const DMS_MONTH = {1:2, 4:2, 3:4, 6:4, 5:6, 8:6, 7:8, 10:8, 9:10, 12:10, 2:12, 11:12};
+const DMS_SUN = [6, 4, 8, 6, 10, 8, 12, 10, 2, 12, 4, 2]; /* ตามลำดับ SIGNS: เมษ, พฤษภ, มิถุน, กรกฎ, สิงห์, กันย์, ตุลย์, พิจิก, ธนู, มังกร, กุมภ์, มีน */
+
+/* ฤกษ์บน (ฤกษ์จันทร์) 9 ฤกษ์ — ผลผ่าน/ไม่ผ่านของแต่ละชื่อให้อาจารย์ตั้งในแอพ (ระบบจำไว้) */
+const MOONS = ['ทลิทโทฤกษ์','มหัทธโนฤกษ์','โจโรฤกษ์','ภูมิปาโลฤกษ์','เทศาตรีฤกษ์','เทวีฤกษ์','เพชฌฆาตฤกษ์','ราชาฤกษ์','สมโณฤกษ์'];
+
+/* ข้อห้ามตามค่ำ (ขึ้น/แรมเหมือนกัน) — ข้อมูลที่อาจารย์ส่งมาประกอบอัคนิโรธน์ */
+const BAN_BY_TITHI = {
+ 1:'ซื้อขายวัวควาย / เปิดคอกปศุสัตว์', 2:'เที่ยวป่า', 3:'เดินทางทางน้ำ / ลงเรือ', 4:'เที่ยวภูเขา',
+ 5:'แบ่งปันเขตแดนที่ดิน', 6:'ปลูกบ้าน / สร้างบ้าน', 7:'บรมราชาภิเษก', 8:'ขี่ยานพาหนะ / ซื้อหรือขับรถ',
+ 9:'ขุดหลุมฝังเสาบ้าน / ทำการในเรือน', 10:'ลงเรือหรือต่อเรือ', 11:'เพาะปลูก หว่านพืช หรือตอนต้นไม้',
+ 12:'แต่งงาน ห้ามส่งตัวเจ้าสาว หรือห้ามเสพเมถุนกับสตรี', 13:'เสพเมถุนกับบุรุษ',
+ 14:'บวชนาคหรืออุปสมบท (เชื่อว่าจะเกิดการวิวาทหรือเรื่องไม่ดี)', 15:'บวงสรวงพลีกรรม'
+};
+/* กาลโยค: ธงชัย/อธิบดี/"-"(ไม่เข้าข่าย) = ผ่าน, อุบาทว์/โลกาวินาศ = ไม่ผ่าน; คะแนนข้อนี้หารครึ่งให้วันกับดิถี */
+const KAL = ['ธงชัย','อธิบดี','อุบาทว์','โลกาวินาศ','-'];
+const KAL_BAD = ['อุบาทว์','โลกาวินาศ'];
+
+/* สัปตฤกษ์ 7 ฤกษ์ — q: ดี=ผ่าน, กลาง=ครึ่งคะแนน, ร้าย=ไม่ผ่าน (ตามตารางที่อาจารย์ส่ง; กลาง=ครึ่งคะแนนเป็นค่าที่ตั้งเอง) */
+const SAP = [
+ {n:'มรณะ',  m:'ความสูญเสีย การสิ้นสุด พลัดพราก', q:'ร้าย', st:'x'},
+ {n:'ศุภะ',  m:'ความเจริญ สิริมงคล ความสำเร็จ', q:'ดี', st:'p'},
+ {n:'กรรมะ', m:'การงาน หน้าที่ ภารกิจ', q:'กลาง', st:'h'},
+ {n:'ลาภะ',  m:'โชคลาภ ผลประโยชน์ ความสำเร็จ', q:'ดี', st:'p'},
+ {n:'พยายะ', m:'ความเจ็บป่วย อุปสรรค ความยากลำบาก', q:'ร้าย', st:'x'},
+ {n:'ทาสา',  m:'บริวารชาย การรับใช้ แรงงาน', q:'กลาง', st:'h'},
+ {n:'ทาสี',  m:'บริวารหญิง การรับใช้ แรงงาน', q:'กลาง', st:'h'},
+];
+
+/* วันจม/ทรุด/ฟู/ลอย — ผลตั้งต้นตามความหมายในตาราง (ปรับต่อชื่อได้ในแอพ ระบบจำไว้) */
+const FLOATS = [
+ {n:'วันจม',  m:'วันแห่งความติดขัด ไม่เหมาะกับการเริ่มงานมงคลหรือกิจการใหม่', d:'x'},
+ {n:'วันทรุด', m:'วันแห่งความเสื่อมถอย ไม่เหมาะกับงานที่ต้องการความเจริญก้าวหน้า', d:'x'},
+ {n:'วันฟู',  m:'วันแห่งความเจริญงอกงาม เหมาะกับการเริ่มกิจการ งานที่ต้องการความมั่นคง', d:'p'},
+ {n:'วันลอย', m:'วันแห่งการเคลื่อนไหว เหมาะกับการเดินทาง โยกย้าย และค้าขายที่ต้องติดต่อหลายพื้นที่', d:'h'},
+ {n:'-', m:'', d:'p', none:1},
+ {n:'วันบอด', m:'วันที่มัวหมอง มืดมน ขาดความสว่าง เป็นดิถีที่ไม่ดี ถือเป็นวันกลางๆ ค่อนไปทางร้าย ไม่มีพลังมงคล', d:'h', neg:1},
+];
+
+/* ตำแหน่งในมหาทักษา เรียงตามลำดับ ๑-๘ (ข้อมูลประกอบ ไม่คิดคะแนนเอง) ใช้กับจุดเวลาข้อ ๑-๓ เท่านั้น */
+const TAKSA = ['บริวาร','อายุ','เดช','ศรี','มูละ','อุตสาหะ','มนตรี','กาลกิณี'];
+const TAKSA_ITEMS = ['t1','t2','t3'];
+
+/* ฤกษ์ล่าง (ภูมิตลฤกษ์): ตารางตามวัน อา จ อ พ พฤ ศ ส → ค่ำ (ขึ้นหรือแรมใช้ค่าเดียวกัน)
+   ค่าที่มี ก/ข = ต่างตำรา ก: อ.หลวงวิศาลดรุณกร, ข: อ.สิงห์โต สุริยาอรักษ์ */
+const LOW_GOOD = [
+ {n:'ดิถีอำมฤตโชค', r:'ดีที่สุด', m:'ความสำเร็จอันยิ่งใหญ่ เป็นดิถีทิพย์ เหมาะแก่การมงคล ดีสำหรับงานทั่วไปเกี่ยวกับความราบรื่นและสบาย', d:[[8],[3],[9],[2],[4],[1],[5]]},
+ {n:'ดิถีสิทธิโชค', r:'ดีรองลงมา', m:'โชคดี ให้ลาภผล เหมาะแก่การมงคล ดีสำหรับงานที่เป็นโครงการระยะยาว', d:[[11],[5],[14],[10],[9],[11],[4]]},
+ {n:'ดิถีมหาสิทธิโชค', r:'ดีรองลงมา', m:'ความสำเร็จอันยิ่งใหญ่ เหมาะแก่การมงคล ดีสำหรับงานสำคัญ โดยเฉพาะโครงการระยะสั้น', d:[[14],[12],[13],[4],['3ก','7ข'],[10],[15]]},
+ {n:'ดิถีชัยโชค', r:'ดีรองลงมา', m:'เป็นดิถีแห่งชัยชนะ เหมาะแก่การมงคล ดีสำหรับงานที่ต้องต่อสู้แข่งขันหรือรบทัพจับศึก', d:[[8],[3],[11],[10],[4],[1],[11]]},
+ {n:'ดิถีราชาโชค', r:'ดีรองลงมา', m:'เหมาะแก่การมงคล ดีสำหรับงานที่ต้องขอความช่วยเหลือจากผู้ใหญ่', d:[[6],[3],[9],[6],[10],[1],[5]]},
+];
+const LOW_BAD = [
+ {n:'ดิถีทักทิน', d:[[1],[4],[5],[9],[5],[3],[7]]},
+ {n:'ดิถีทรึก', d:[[4],[6],[1],[3],[8],['3ก','7ข'],[1]]},
+ {n:'ดิถียมขันธ์', d:[[12],[11],[7],[3],[6],[8],[9]]},
+ {n:'ดิถีทัคธทิน', d:[[12],[11],[10],[7],[8],['3ก','7ข'],[6]]},
+ {n:'ดิถีอัคนิโรธ', d:[[4],[6],[1],[3],[3],[9],[1]]},
+ {n:'ดิถีทินกาล', d:[[1],[2],[10],['3ก','7ข'],[1],[6],[6]]},
+ {n:'ดิถีทินศูร', d:[[12],[10],[15],[8],[5],['3ก','7ข'],[8]]},
+ {n:'ดิถีกาลโชค', d:[[4],[6],[1],[3],[8],[9],[10]]},
+ {n:'ดิถีกาลสูร', d:[[4],[2],[7],[5],[8],[3],[6]]},
+ {n:'ดิถีกาลทัณฑ์', d:[[12],[11],[10],[9],[8],[7],[6]]},
+ {n:'ดิถีโลกาวินาศ', d:[[4],[6],[10],[9],[8],[9],[1]]},
+ {n:'ดิถีวินาศ', d:[[4],[5],[6],[6],[8],[8],[9]]},
+ {n:'ดิถีพิลา', d:[[6],[10],[8],[7],[12],[9],[12]]},
+ {n:'ดิถีมฤตยู', d:[[9],[1],[10],[9],[8],[7],[6]]},
+ {n:'ดิถีวันบอด', d:[[7],[8],[4],[7],[1],[14],[11]]},
+ {n:'ดิถีกาลทิน', d:[[5],[6],[10],[8],[11],[5],[7]]},
+ /* ดิถีพิฆาต: ใช้ตารางเฉพาะ (ศ ๙, ส ๘) ซึ่งต่างจากแถวในตารางรวม (ศ ๘, ส ๙) — รอยืนยัน */
+ {n:'ดิถีพิฆาต', d:[[12],[11],[7],[3],[6],[9],[8]]},
+ {n:'ดิถีทินสูรย์', d:[[5],[2],[8],[3],[1],[9],[8]]},
+ {n:'ดิถีกาลกรรณี', d:[[5],[6],[15],[8],[1],[2],[10]]},
+];
+/* ดิถีร้าย/วันทรึก ตามเดือนจันทรคติ: ห้ามวัน ขึ้น/แรม ค่ำที่ระบุ แม้ตรงกับดิถีดีอื่น */
+const DITHI_ROI_MONTH = {5:7,6:7,7:7, 8:8,9:8,10:8, 11:9,12:9,1:9, 2:4,3:4,4:4};
+/* ดิถีเรียงหมอน (ใช้กับฤกษ์แต่งงาน): ขึ้น 7,10,13 / แรม 4,8,10,14 */
+const PILLOW = {'ขึ้น':[7,10,13], 'แรม':[4,8,10,14]};
+
+/* ความหมายและงานที่นิยมใช้ตามตำรา ของฤกษ์บน 9 ฤกษ์ (ตามลำดับใน MOONS) */
+const MOON_INFO = {
+ 'ทลิทโทฤกษ์':   {m:'ผู้ขอ ผู้พึ่งพา', u:'ขอความช่วยเหลือ ขอพร ขอความเมตตา ติดต่อผู้ใหญ่'},
+ 'มหัทธโนฤกษ์':  {m:'ผู้มั่งคั่ง เศรษฐี', u:'เปิดกิจการ ค้าขาย การเงิน เริ่มธุรกิจ'},
+ 'โจโรฤกษ์':     {m:'ผู้ช่วงชิง ผู้กล้าเสี่ยง', u:'งานแข่งขัน การชิงชัย งานที่ต้องใช้กลยุทธ์'},
+ 'ภูมิปาโลฤกษ์': {m:'ผู้รักษาแผ่นดิน', u:'ขึ้นบ้านใหม่ วางศิลาฤกษ์ ตั้งศาล งานอสังหาริมทรัพย์'},
+ 'เทศาตรีฤกษ์':  {m:'ผู้เดินทาง ผู้เกี่ยวข้องกับหลายถิ่น', u:'เดินทาง ติดต่อค้าขาย งานประชาสัมพันธ์'},
+ 'เทวีฤกษ์':     {m:'นางพญา ผู้สง่างาม', u:'แต่งงาน หมั้นหมาย งานความรัก งานเสริมเสน่ห์'},
+ 'เพชฌฆาตฤกษ์': {m:'ผู้ปราบปราม ผู้ตัดสินเด็ดขาด', u:'ปราบศัตรู ปราบอาถรรพ์ งานที่ต้องใช้ความเด็ดขาด'},
+ 'ราชาฤกษ์':     {m:'พระราชา ผู้มีอำนาจ', u:'เข้ารับตำแหน่ง งานราชการ งานมงคลที่เน้นอำนาจบารมี'},
+ 'สมโณฤกษ์':     {m:'นักบวช ผู้สงบ', u:'อุปสมบท งานทางศาสนา บำเพ็ญภาวนา'},
+};
+
+/* ดิถีอายกรรมพราย (วันภาณฤกษ์/วันดาวกำพลาย): ตามเดือนจันทรคติ → ค่ำ [ปฐม, ทุติยะ, ตติยะ] (ขึ้นหรือแรม) */
+const AYK = {3:[4,5,6], 7:[4,5,6], 4:[1,2,3], 10:[1,2,3], 5:[13,14,15], 11:[13,14,15], 6:[10,11,12], 8:[6,7,8], 9:[3,4,5], 12:[2,3,4], 1:[9,10,11], 2:[7,8,9]};
+const AYK_NAMES = ['ปฐม','ทุติยะ','ตติยะ'];
+const AYK_NOTE = ['ลำบากยุ่งยาก','ร้ายกว่าอันแรก มักได้รับอันตราย','ร้ายแรงที่สุด'];
+
+/* คู่ศัตรู (วันงาน ↔ วันเกิด) */
+const ENEMY = {'อาทิตย์':'อังคาร','อังคาร':'อาทิตย์','ศุกร์':'เสาร์','เสาร์':'ศุกร์','พุธ':'ราหู','ราหู':'พุธ','จันทร์':'พฤหัสบดี','พฤหัสบดี':'จันทร์'};
+
+const ZC_PLANETS = [
+ {k:'1', n:'อาทิตย์'},{k:'2', n:'จันทร์'},{k:'3', n:'อังคาร'},{k:'4', n:'พุธ'},{k:'5', n:'พฤหัสบดี'},
+ {k:'6', n:'ศุกร์'},{k:'7', n:'เสาร์'},{k:'8', n:'ราหู'},{k:'9', n:'เกตุ'},{k:'0', n:'มฤตยู'}
+];
+
+/* ความหมายกาลโยค (ใช้ในบทสรุป) — ข้อความสรุปโดยผู้เขียนแอพ ปรับได้ */
+/* ผลดีที่ผู้อ่านเข้าใจง่าย ใช้ในสรุปฤกษ์ (ต่อท้ายคำว่า "จะช่วยเสริม") */
+const MOON_GAIN = {
+ 'ทลิทโทฤกษ์':   'การได้รับความเมตตาและความช่วยเหลือจากผู้ใหญ่',
+ 'มหัทธโนฤกษ์':  'ความมั่นคงทางการเงินและฐานะ',
+ 'โจโรฤกษ์':     'ไหวพริบและความกล้าตัดสินใจ',
+ 'ภูมิปาโลฤกษ์': 'ความมั่นคงและความร่มเย็นของที่อยู่อาศัย',
+ 'เทศาตรีฤกษ์':  'ความคล่องตัวและการติดต่อประสานงาน',
+ 'เทวีฤกษ์':     'ความรักใคร่กลมเกลียวและเมตตาจากผู้คนรอบข้าง',
+ 'เพชฌฆาตฤกษ์': 'ความเด็ดขาดในการตัดสินใจและการจัดการอุปสรรค',
+ 'ราชาฤกษ์':     'บารมี ความราบรื่น และความเมตตาจากผู้อื่น',
+ 'สมโณฤกษ์':     'ความสงบและความสบายใจ',
+};
+const KAL_GAIN = {'ธงชัย':'ความสำเร็จและกำลังใจที่ดี','อธิบดี':'การได้รับการอุปถัมภ์จากผู้ใหญ่'};
+const KAL_INFO = {'ธงชัย':'ชัยชนะและความสำเร็จ มีกำลังใจและแรงสนับสนุน','อธิบดี':'ความเป็นใหญ่ มีผู้ใหญ่อุปถัมภ์ ส่งเสริมอำนาจบารมี'};
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const th = s => String(s).replace(/\d/g, d => '๐๑๒๓๔๕๖๗๘๙'[d]);
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+let S = Object.assign({births:[], date:todayISO(), time:'09:09', wax:'', ld:'', lm:'', sun:'', moon:'', edited:false, tx:'both', taksa:{}, lmoon:'', kalDay:'', kalTithi:'', sap:'', flo:'', purpose:'house', ans:{}, notes:{}}, LS.get('fruk.state', {}));
+let W = LS.get('fruk.weights', {});
+let MV = LS.get('fruk.moonv', {});
+let LMV = LS.get('fruk.lmoonv', {});
+let customPurposes = LS.get('fruk.purposes', []);
+var PUR = LS.get('fruk.purposes2', null);
+if(!Array.isArray(PUR) || !PUR.length){ PUR = JSON.parse(JSON.stringify(PURPOSES_DEFAULT.concat(customPurposes))); LS.set('fruk.purposes2', PUR); }
+const purposes = () => PUR;
+const purPersist = () => LS.set('fruk.purposes2', PUR);
+const curPurpose = () => purposes().find(p => p.id === S.purpose) || purposes()[0];
+const save = () => LS.set('fruk.state', S);
+const blankPerson = () => ({name:'', date:'', wd:''});
+if(!Array.isArray(S.people) || !S.people.length){
+  S.people = (Array.isArray(S.births) && S.births.length) ? S.births.map(i => ({name:'', date:'', wd:String(i)})) : [blankPerson()];
+}
+/* ผู้ขอฤกษ์ที่ระบุวันเกิดแล้ว (wd 0-6 = อา-ส, 7 = พุธกลางคืน/ราหู) */
+function owners(){
+  const out = [];
+  S.people.forEach((p, i) => { if(p.wd !== '' && p.wd !== undefined) out.push({name: (p.name || '').trim() || `ผู้ขอฤกษ์ ${th(i+1)}`, wd: Number(p.wd), date: p.date}); });
+  return out;
+}
+const ownerLine = o => `${o.name} (เกิดวัน${WDX[o.wd]})`;
+function birthLabel(iso){
+  const [y, m, d] = iso.split('-').map(Number); if(!y) return '';
+  return `เกิดวัน${WD[new Date(y, m-1, d).getDay()]}ที่ ${th(d)} ${MON[m-1]} พ.ศ. ${th(y+543)}`;
+}
+const birthTime = p => p && p.btime ? ` เวลา ${th(p.btime)} น.` : '';
+function peopleHtml(){
+  return S.people.map((p, i) => `<div class="person" data-pi="${i}">
+    <label class="f">ชื่อผู้ขอฤกษ์<input type="text" data-pn="${i}" value="${esc(p.name || '')}" placeholder="ชื่อ-สกุล หรือชื่อเล่น"></label>
+    <label class="f">วันเกิด (วัน เดือน ปี)${thdHtml(p.date, `data-pd="${i}"`)}</label>
+    <label class="f">เวลาเกิด (ไม่บังคับ)<input type="time" data-pbt="${i}" value="${p.btime || ''}"></label>
+    <label class="f">เกิดวัน<select data-pw="${i}"><option value="">เลือกวัน</option>${WDX.map((d, j) => `<option value="${j}"${String(p.wd) === String(j) ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
+    ${S.people.length > 1 ? `<button type="button" class="btn ghost" data-pdel="${i}" aria-label="ลบผู้ขอฤกษ์คนที่ ${i+1}">ลบ</button>` : ''}
+    <div class="hint pt" data-pt="${i}">${p.date ? esc(birthLabel(p.date) + birthTime(p)) : ''}</div>
+    <div class="pchart"><div class="pcb"><label class="btn ghost sm" style="cursor:pointer">${p.chart ? 'เปลี่ยนภาพ' : '+ ราศีจักรลูกดวง'}<input type="file" accept="image/*" hidden data-pcfile="${i}"></label>${p.chart ? `<button type="button" class="btn ghost sm" data-pcclr="${i}">ลบราศีจักร</button>` : ''}<span class="hint" id="pstat-${i}" role="status"></span></div>${p.chart ? `<div class="pcc">${chartHtml(0, 0, 0, p.chart)}</div>` : ''}</div>${clientBar(i)}</div>`).join('');
+}
+function renderPeople(){ const el = document.querySelector('#people'); if(el) el.innerHTML = peopleHtml(); }
+const wOf = it => (W[it.k] ?? it.w);
+
+
+/* ===== ช่องวันที่ไทย: วัน / เดือน / ปี (พิมพ์ พ.ศ. หรือ ค.ศ. ก็ได้) ===== */
+function thdHtml(val, attrs){
+  const [y, m, d] = (val || '').split('-').map(Number);
+  return `<div class="thd" data-thdw><input type="hidden" ${attrs} value="${val || ''}">
+    <input type="text" inputmode="numeric" maxlength="2" placeholder="วัน" aria-label="วัน" data-thd="d" value="${d || ''}">
+    <select aria-label="เดือน" data-thd="m"><option value="">เดือน</option>${MON.map((n, i) => `<option value="${i+1}"${m === i+1 ? ' selected' : ''}>${n}</option>`).join('')}</select>
+    <input type="text" inputmode="numeric" maxlength="4" placeholder="ปี พ.ศ./ค.ศ." aria-label="ปี พ.ศ. หรือ ค.ศ." data-thd="y" value="${y ? y + 543 : ''}">
+    <span class="hint thd-h">${y ? `ค.ศ. ${y}` : 'พิมพ์ปีเป็น พ.ศ. หรือ ค.ศ. ก็ได้'}</span></div>`;
+}
+document.addEventListener('input', e => {
+  const t = e.target; if(!(t.dataset && t.dataset.thd)) return;
+  const w = t.closest('[data-thdw]'), q = k => w.querySelector(`[data-thd="${k}"]`), hid = w.querySelector('input[type=hidden]'), hint = w.querySelector('.thd-h');
+  if(t.dataset.thd !== 'm') t.value = t.value.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/\D/g, '');
+  const d = Number(q('d').value), m = Number(q('m').value); let y = Number(q('y').value);
+  if(y >= 2400 && y <= 2999) y -= 543;       /* พ.ศ. */
+  let iso = '';
+  if(d && m && y >= 1000 && y <= 2399){
+    const dt = new Date(y, m - 1, d);
+    if(dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) iso = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  }
+  if(hint){ hint.textContent = iso ? `ค.ศ. ${y} · พ.ศ. ${y + 543}` : (d && m && q('y').value ? 'วันที่ไม่ถูกต้อง' : 'พิมพ์ปีเป็น พ.ศ. หรือ ค.ศ. ก็ได้'); hint.style.color = (!iso && d && m && q('y').value) ? 'var(--bad)' : ''; }
+  hid.value = iso; hid.dispatchEvent(new Event('input', {bubbles: true}));
+});
+/* ---- ปฏิทิน ---- */
+function lunarApprox(){
+  if(!S.date) return null;
+  const [y,m,d] = S.date.split('-').map(Number), [hh,mm] = (S.time||'12:00').split(':').map(Number);
+  const utc = Date.UTC(y, m-1, d, hh-7, mm);
+  const SYN = 29.530588853, REF = Date.UTC(2000,0,6,18,14);
+  let age = ((utc - REF)/86400000) % SYN; if(age < 0) age += SYN;
+  const tithi = Math.min(30, Math.floor(age/(SYN/30)) + 1);
+  const after = m > 4 || (m === 4 && d >= 13);
+  const yr = after ? y : y-1;
+  return { wax: tithi <= 15 ? 'ขึ้น' : 'แรม', day: tithi <= 15 ? tithi : tithi-15,
+           cs: yr - 638, animal: ANIMALS[((yr-4)%12+12)%12], wd: new Date(y,m-1,d).getDay() };
+}
+function lunarText(){
+  const L = lunarApprox(); if(!L) return '';
+  const wax = S.wax || L.wax, day = S.ld || L.day;
+  const mon = S.lm ? ` เดือน ${th(S.lm)}` : '';
+  return `${wax} ${th(day)} ค่ำ${mon} ปี${L.animal} จ.ศ. ${th(L.cs)}`;
+}
+
+/* วันพระ: ขึ้น ๘, ขึ้น ๑๕, แรม ๘, แรม ๑๔ (เดือนคี่ ๒๙ วัน) หรือแรม ๑๕ (เดือนคู่ ๓๐ วัน) — เลือกเองได้ */
+function wanPhra(){
+  const L = lunarApprox(); if(!L) return {yes:false, auto:false, why:''};
+  const wax = S.wax || L.wax, day = Number(S.ld || L.day), lm = Number(S.lm) || 0;
+  let auto = false, why = '';
+  if(day === 8){ auto = true; why = `${wax} ๘ ค่ำ`; }
+  else if(wax === 'ขึ้น' && day === 15){ auto = true; why = 'ขึ้น ๑๕ ค่ำ (วันเพ็ญ)'; }
+  else if(wax === 'แรม' && (lm ? day === (lm % 2 ? 14 : 15) : (day === 14 || day === 15))){ auto = true; why = `แรม ${th(day)} ค่ำ (วันสิ้นเดือน)`; }
+  const yes = S.wp === 'y' ? true : S.wp === 'n' ? false : auto;
+  return {yes, auto, why};
+}
+function renderWp(){
+  const el = $('#wp'); if(!el) return;
+  const w = wanPhra();
+  el.innerHTML = `<div class="wprow ${w.yes ? 'wpy' : ''}"><span>วันพระ: <b>${w.yes ? 'เป็นวันพระ' : 'ไม่ใช่วันพระ'}</b>${w.auto && w.why ? ` <small>(${esc(w.why)})</small>` : ''}</span>
+    <label class="f" style="margin:0"><select id="wps" aria-label="ตั้งค่าวันพระ"><option value="">อัตโนมัติตามค่ำ</option><option value="y"${S.wp==='y'?' selected':''}>กำหนดเป็นวันพระ</option><option value="n"${S.wp==='n'?' selected':''}>กำหนดไม่ใช่วันพระ</option></select></label></div>`;
+}
+function autoMonth(L){
+  const [y,m,d] = S.date.split('-').map(Number);
+  const tithi = L.wax === 'ขึ้น' ? L.day : L.day + 15;
+  const full = new Date(Date.UTC(y, m-1, d + (15 - tithi)));
+  return ({11:12,12:1,1:2,2:3,3:4,4:5,5:6,6:7,7:8,8:9,9:10,10:11})[full.getUTCMonth()+1];
+}
+function autoFill(){
+  const L = lunarApprox(); if(!L) return;
+  S.wax = L.wax; S.ld = String(L.day); S.lm = String(autoMonth(L)); S.wn = ''; S.edited = false;
+}
+function lfHtml(){
+  const monOpts = '<option value="">เลือกเดือน —</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(S.lm)===String(i+1)?' selected':''}>เดือน ${th(i+1)}${i===0?' (อ้าย)':i===1?' (ยี่)':''}</option>`).join('');
+  const sunOpts = '<option value="">เลือกราศี —</option>'+SIGNS.map((g,i)=>`<option value="${i}"${String(S.sun)===String(i)?' selected':''}>${g}</option>`).join('');
+  return `<label class="f">ข้างขึ้น/แรม<select id="wax"><option value="ขึ้น"${S.wax==='ขึ้น'?' selected':''}>ขึ้น</option><option value="แรม"${S.wax==='แรม'?' selected':''}>แรม</option></select></label>
+  <label class="f">ค่ำ<input type="number" id="ld" min="1" max="15" value="${S.ld}"></label>
+  <label class="f">เดือนจันทรคติ<select id="lm">${monOpts}</select></label>
+  <label class="f">ดาว ๑ (อาทิตย์) สถิตราศี<select id="sun">${sunOpts}</select></label>`;
+}
+function renderLF(){ const el = document.querySelector('#lf'); if(el) el.innerHTML = lfHtml(); }
+
+/* ---- คิดคะแนน ---- */
+function credit(it){
+  const a = (it.t === 'auto' || it.t === 'sel' || it.t === 'kal' || it.t === 'sap' || it.t === 'flo' || it.t === 'low') ? autoSt(it) : S.ans[it.k];
+  if(a === undefined || a === '') return null;
+  if(it.t === 'kb') return KAL_BAD.includes(a) ? 0 : 1;
+  if(it.t === 'num') return [0,4,5,6,7].includes(Number(a)) ? 1 : 0;
+  return a === 'p' ? 1 : a === 'h' ? .5 : 0;
+}
+function sectionItems(sec){
+  if(sec === 'day') return DAY_ITEMS;
+  if(sec === 'time') return TIME_ITEMS;
+  return curPurpose().items.map(i => ({...i, t:'pf'}));
+}
+const SEC_NAME = {time:'ส่วนที่ ๓ จุดเวลา', star:'ส่วนที่ ๔ ดาวสำคัญ'};
+function skipped(sec){ return !!(S.skip && S.skip[sec]); }
+function calc(){
+  const out = {total:0, secs:{}, done:0, count:0, crit:[]};
+  out.pens = [];
+  for(const sec of ['day','time','star']){
+    const items = sectionItems(sec), sumW = items.reduce((a,i)=>a+wOf(i),0) || 1;
+    if(skipped(sec)){
+      out.secs[sec] = {earned:0, max:SECTION_MAX[sec], done:items.length, count:items.length, skipped:true};
+      out.count += items.length; out.done += items.length;
+      continue;
+    }
+    let got = 0, done = 0;
+    for(const it of items){
+      const c = credit(it); out.count++;
+      if(c !== null){ got += wOf(it)*c; done++; out.done++; if(c === 0 && it.crit) out.crit.push(it.n); }
+    }
+    const e = SECTION_MAX[sec]*got/sumW;
+    out.secs[sec] = {earned:e, max:SECTION_MAX[sec], done, count:items.length};
+    out.total += e;
+  }
+  const usedMax = ['day','time','star'].reduce((s, k) => s + (out.secs[k].skipped ? 0 : SECTION_MAX[k]), 0) || 10;
+  if(usedMax < 10) out.total = out.total * 10 / usedMax;
+  out.raw = out.total;
+  if(out.crit.length) out.total = Math.min(out.total, CAP);
+  if(credit(DAY_ITEMS.find(i => i.k === 'd1')) === 0) out.pens.push({n:'จักขุมายาไม่ผ่าน', v:JK_PENALTY});
+  if(credit(DAY_ITEMS.find(i => i.k === 'd2')) === 0) out.pens.push({n:'ดิถีมหาสูญไม่ผ่าน', v:DMS_PENALTY});
+  if(credit(DAY_ITEMS.find(i => i.k === 'd3')) === 0) out.pens.push({n:'กระทิงวันไม่ผ่าน', v:KR_PENALTY});
+  if(credit(DAY_ITEMS.find(i => i.k === 'd4')) === 0) out.pens.push({n:'ดิถีอายกรรมพรายไม่ผ่าน', v:AYK_PENALTY});
+  if(wanPhra().yes) out.pens.push({n:'ตรงกับวันพระ', v:WP_PENALTY});
+  out.pen = out.pens.reduce((s, p) => s + p.v, 0);
+  if(out.pen) out.total = Math.max(0, out.total - out.pen);
+  return out;
+}
+
+/* ---- วาดฟอร์ม ---- */
+const MON = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const timeRange = () => th(S.time || '') + (S.time2 && S.time2 !== S.time ? ' – ' + th(S.time2) : '');
+function dateTh(){
+  if(!S.date) return '—';
+  const [y,m,d] = S.date.split('-').map(Number), L = lunarApprox();
+  return `วัน${WD[L.wd]}ที่ ${th(d)} ${MON[m-1]} ${th(y+543)} เวลา ${timeRange()} น.`;
+}
+function jakkhuBox(a){
+  if(a === '' || a === undefined || !JAKKHU[a]) return '';
+  const j = JAKKHU[a];
+  return `<div class="jk ${j.ok?'good':'bad'}" role="status"><b>จักขุมายา ${j.lab} · ${esc(j.nm)} — ${j.ok?'ผ่าน':'ไม่ผ่าน'}</b><span>${esc(j.v)}</span></div>`;
+}
+function kalEval(){
+  const d = S.kalDay, t = S.kalTithi, ok = v => v && !KAL_BAD.includes(v);
+  if(!d || !t) return {d, t, st: ''};
+  const n = (ok(d) ? 1 : 0) + (ok(t) ? 1 : 0);
+  return {d, t, n, st: n === 2 ? 'p' : n === 1 ? 'h' : 'x'};
+}
+function kalBox(){
+  const E = kalEval(); if(!E.d && !E.t) return '';
+  const cls = E.st === 'p' ? 'good' : E.st === 'x' ? 'bad' : E.st === 'h' ? 'wait' : 'wait';
+  const head = E.st === 'p' ? 'กาลโยค — ผ่านทั้งวันและดิถี (ได้เต็ม)'
+    : E.st === 'h' ? 'กาลโยค — ผ่านครึ่งเดียว (ได้ครึ่งคะแนนข้อนี้)'
+    : E.st === 'x' ? 'กาลโยค — ไม่ผ่านทั้งวันและดิถี'
+    : 'กาลโยค — เลือกให้ครบทั้งวันและดิถี';
+  const line = (lab, v) => !v ? `<span>${lab}: ยังไม่ได้เลือก</span>`
+    : `<span>${lab}${v} — ${KAL_BAD.includes(v) ? '<b>ไม่ผ่าน (0 ใน ½)</b>' : 'ผ่าน (½)'}</span>`;
+  return `<div class="jk ${cls}" role="status"><b>${head}</b>${line('วัน', E.d)}${line('ดิถี', E.t)}<small>คะแนนข้อนี้แบ่งครึ่งให้วันกับดิถี</small></div>`;
+}
+function agniBox(){
+  const L = lunarApprox(); if(!L) return '';
+  const wax = S.wax || L.wax, day = Number(S.ld || L.day), ban = BAN_BY_TITHI[day];
+  if(!ban) return '';
+  const guess = S.edited ? '' : '<small>ค่ำนี้ประมาณจากคาบดวงจันทร์ ถ้าไม่ตรงปฏิทินให้กรอกค่ำเองในส่วนที่ ๑</small>';
+  return `<div class="jk info" role="status"><b>ข้อห้ามของ ${wax} ${th(day)} ค่ำ</b><span>ห้าม${esc(ban)}</span>${guess}</div>`;
+}
+function lowHit(cells, day){
+  const tx = S.tx || 'both';
+  return cells.some(c => {
+    const n = parseInt(c, 10), tag = (String(c).match(/[กข]/) || [''])[0];
+    return n === day && (!tag || tx === 'both' || tx === tag);
+  });
+}
+function lowEval(){
+  const L = lunarApprox(); if(!L) return {L:null, st:''};
+  const wax = S.wax || L.wax, day = Number(S.ld || L.day), m = Number(S.lm) || 0, wd = L.wd;
+  const good = LOW_GOOD.filter(g => lowHit(g.d[wd], day));
+  const bad = LOW_BAD.filter(b => lowHit(b.d[wd], day)).map(b => b.n);
+  if(m && DITHI_ROI_MONTH[m] === day) bad.push('ดิถีร้าย/วันทรึก (ตามเดือน)');
+  const pillow = (PILLOW[wax] || []).includes(day);
+  return {L, wax, day, m, wd, good, bad, pillow, st: bad.length ? 'x' : good.length ? 'p' : 'h'};
+}
+function lowBox(){
+  const E = lowEval(); if(!E.L) return '';
+  const cls = E.st === 'x' ? 'bad' : E.st === 'p' ? 'good' : 'wait';
+  const head = E.st === 'x' ? 'ฤกษ์ล่าง — ไม่ผ่าน' : E.st === 'p' ? 'ฤกษ์ล่าง — ผ่าน' : 'ฤกษ์ล่าง — ไม่เข้าดิถีดีหรือไม่ดี (ได้ครึ่งคะแนน)';
+  const lines = [`<span>วัน${WD[E.wd]} ${E.wax} ${th(E.day)} ค่ำ</span>`];
+  if(E.bad.length) lines.push(`<span><b>ตรงดิถีไม่ดี:</b> ${E.bad.map(esc).join(', ')}</span>`);
+  if(E.good.length) lines.push(`<span><b>ตรงดิถีมหาโชค:</b> ${E.good.map(g => esc(g.n) + ' (' + g.r + ')').join(', ')}</span>`);
+  if(E.good.length && E.bad.length) lines.push('<span>มีทั้งดิถีดีและไม่ดี ดิถีไม่ดีมีผลเหนือกว่า</span>');
+  if(E.good.length && !E.bad.length) { lines.push(`<span>${esc(E.good[0].m)}</span>`); if(E.wax === 'แรม') lines.push('<span>ข้างแรมใช้ได้ แต่ตำรานิยมข้างขึ้นดีกว่า</span>'); }
+  if(!E.m) lines.push('<span>ยังไม่ได้เลือกเดือนจันทรคติ จึงยังไม่ตรวจดิถีร้าย/วันทรึกตามเดือน</span>');
+  if(E.pillow) lines.push('<span>เป็นดิถีเรียงหมอน เหมาะกับฤกษ์แต่งงาน</span>');
+  if(!S.edited) lines.push('<small>ค่ำและเดือนประมาณจากคาบดวงจันทร์ ตรวจกับปฏิทินก่อนใช้จริง</small>');
+  return `<div class="jk ${cls}" role="status"><b>${head}</b>${lines.join('')}</div>`;
+}
+function floEval(){
+  const f = FLOATS[S.flo]; if(!f) return {f:null, st:''};
+  return {f, st: MV[f.n] || f.d};
+}
+function floBox(){
+  const E = floEval(); if(!E.f) return '';
+  if(E.f.none) return '<div class="jk good" role="status"><b>ไม่เข้าข่ายวันจม/ทรุด/ฟู/ลอย — ผ่าน</b></div>';
+  const v = E.st, cls = v === 'p' ? 'good' : v === 'x' ? 'bad' : 'wait';
+  const res = v === 'p' ? 'ผ่าน' : v === 'x' ? 'ไม่ผ่าน' : 'ได้ครึ่งคะแนน';
+  const b = (val, c, lab) => `<button type="button" class="${c}" data-ms="${val}" data-mk="${E.f.n}" aria-pressed="${v === val}">${lab}</button>`;
+  return `<div class="jk ${cls}" role="status"><b>${E.f.n} — ${res}</b><span>${E.f.m}</span><span class="hint">ผลตั้งต้นตามความหมายในตาราง ปรับได้ (ระบบจำไว้)</span><div class="seg" role="group">${b('p','p','ผ่าน')}${b('h','h','ครึ่งคะแนน')}${b('x','x','ไม่ผ่าน')}</div></div>`;
+}
+function sapBox(){
+  if(S.sap === '' || S.sap === undefined || !SAP[S.sap]) return '';
+  const s = SAP[S.sap], cls = s.st === 'p' ? 'good' : s.st === 'x' ? 'bad' : 'wait';
+  const res = s.st === 'p' ? 'ผ่าน' : s.st === 'x' ? 'ไม่ผ่าน' : 'กลาง (ได้ครึ่งคะแนน)';
+  return `<div class="jk ${cls}" role="status"><b>สัปตฤกษ์ ${th(Number(S.sap)+1)}. ${s.n} — ${s.q} · ${res}</b><span>${s.m}</span></div>`;
+}
+function autoSt(it){
+  if(it.k === 'd12') return kalEval().st;
+  if(it.k === 'd15') return enemyEval().st;
+  if(it.k === 'd13') return (SAP[S.sap] || {}).st || '';
+  if(it.k === 'd14') return floEval().st;
+  if(it.k === 'd10') return lowEval().st;
+  if(it.k === 'd2') return dmsEval().st;
+  if(it.k === 'd3') return kratingEval().st;
+  if(it.k === 'd4') return aykEval().st;
+  if(it.k === 'd9') return moonEval().st;
+  if(it.k === 't9') return moonEval(1).st;
+  return '';
+}
+function kratingEval(){
+  /* กระทิงวัน: เลขวัน (อา ๑ … ส ๗) ตรงกับค่ำ หรือเลขเดือนตรงกับค่ำ (ขึ้นหรือแรม) */
+  const L = lunarApprox(); if(!L) return {L:null, st:''};
+  const wax = S.wax || L.wax, day = Number(S.ld || L.day), m = Number(S.lm) || 0, wn = L.wd + 1;
+  const byDay = wn === day, byMonth = !!m && m === day;
+  return {L, wax, day, m, wn, byDay, byMonth, st: (byDay || byMonth) ? 'x' : (m ? 'p' : '')};
+}
+function kratingBox(){
+  const E = kratingEval(); if(!E.L) return '';
+  const cls = E.st === 'x' ? 'bad' : E.st === 'p' ? 'good' : 'wait';
+  const head = E.st === 'x' ? 'กระทิงวัน — ไม่ผ่าน' : E.st === 'p' ? 'กระทิงวัน — ผ่าน' : 'กระทิงวัน — รอข้อมูล';
+  const lines = [`<span>วัน${WD[E.L.wd]} (เลข ${th(E.wn)}) · ${E.wax} ${th(E.day)} ค่ำ · เดือน ${E.m ? th(E.m) : 'ยังไม่ได้เลือก'}</span>`];
+  const hit = [];
+  if(E.byDay) hit.push(`เลขวัน (${th(E.wn)}) ตรงกับค่ำ`);
+  if(E.byMonth) hit.push(`เลขเดือน (${th(E.m)}) ตรงกับค่ำ`);
+  if(hit.length){
+    lines.push(`<span><b>${hit.join(' และ ')} เป็นกระทิงวัน ห้ามทำการมงคล</b></span>`);
+    if(E.byDay && E.byMonth) lines.push('<span>เลขวัน เดือน และค่ำตรงกันทั้งสาม เป็นกระทิงวันที่แข็งมาก</span>');
+    lines.push('<small>ตำราว่าเป็นวันแรง ไม่นิยมในการมงคล แต่เหมาะกับการปลุกเสกเครื่องรางของขลังและคาถาอาคม</small>');
+  } else if(E.m) lines.push('<span>เลขวันและเลขเดือนไม่ตรงกับค่ำ ไม่เข้าเกณฑ์กระทิงวัน</span>');
+  else lines.push('<span>เลือกเดือนจันทรคติในส่วนที่ ๑ เพื่อตรวจเลขเดือน</span>');
+  if(!S.edited) lines.push('<small>ค่ำและเดือนประมาณจากคาบดวงจันทร์ ตรวจกับปฏิทินก่อนใช้จริง</small>');
+  return `<div class="jk ${cls}" role="status"><b>${head}</b>${lines.join('')}</div>`;
+}
+function aykEval(){
+  const L = lunarApprox(); if(!L) return {L:null, st:''};
+  const wax = S.wax || L.wax, day = Number(S.ld || L.day), m = Number(S.lm) || 0, row = AYK[m];
+  if(!row) return {L, wax, day, m, row:null, st:''};
+  const idx = row.indexOf(day);
+  return {L, wax, day, m, row, idx, st: idx >= 0 ? 'x' : 'p'};
+}
+function aykBox(){
+  const E = aykEval(); if(!E.L) return '';
+  if(!E.row) return '<div class="jk wait" role="status"><b>ดิถีอายกรรมพราย — รอข้อมูล</b><span>เลือกเดือนจันทรคติในส่วนที่ ๑ ก่อน</span></div>';
+  const cls = E.st === 'x' ? 'bad' : 'good';
+  const lines = [`<span>เดือน ${th(E.m)} ดิถีอายกรรมพรายคือ ${E.row.map((c, i) => `${AYK_NAMES[i]} ${th(c)} ค่ำ`).join(' · ')}</span>`];
+  if(E.st === 'x'){
+    lines.push(`<span><b>วันงาน ${E.wax} ${th(E.day)} ค่ำ ตรงดิถี${AYK_NAMES[E.idx]}</b> — ${AYK_NOTE[E.idx]}</span>`);
+    lines.push('<small>วันภาณฤกษ์ วันที่ภูติผีปีศาจ (พลาย) มีกำลังแรง เป็นดิถีห้ามทำการมงคล</small>');
+  } else lines.push(`<span>วันงาน ${E.wax} ${th(E.day)} ค่ำ ไม่ตรงดิถีอายกรรมพราย</span>`);
+  if(!S.edited) lines.push('<small>ค่ำและเดือนประมาณจากคาบดวงจันทร์ ตรวจกับปฏิทินก่อนใช้จริง</small>');
+  return `<div class="jk ${cls}" role="status"><b>ดิถีอายกรรมพราย — ${E.st === 'x' ? 'ไม่ผ่าน' : 'ผ่าน'}</b>${lines.join('')}</div>`;
+}
+const moonCur = L => L ? S.lmoon : S.moon;
+const moonStore = L => L ? LMV : MV;
+function moonEval(L){ const m = moonCur(L); return {st: m ? (moonStore(L)[m] || '') : ''}; }
+function moonMatch(L){
+  const info = MOON_INFO[moonCur(L)]; if(!info) return false;
+  return info.u.includes(curPurpose().name);
+}
+function moonInfoHtml(L){
+  const info = MOON_INFO[moonCur(L)]; if(!info) return '';
+  return `<span>ความหมาย: ${esc(info.m)}</span><span>งานที่นิยมใช้ตามตำรา: ${esc(info.u)}</span>${moonMatch(L) ? `<span><b>ตรงกับจุดประสงค์ ${esc(curPurpose().name)}</b></span>` : ''}`;
+}
+function moonBox(L){
+  const m = moonCur(L); if(!m) return '';
+  const v = moonStore(L)[m] || '';
+  const cls = v === 'p' ? 'good' : v === 'x' ? 'bad' : 'wait';
+  const head = v === 'p' ? `${m} — ผ่าน` : v === 'x' ? `${m} — ไม่ผ่าน` : v === 'h' ? `${m} — อนุโลม` : `${m} — ยังไม่ได้กำหนดผล`;
+  const b = (val, c, lab) => `<button type="button" class="${c}" data-ms="${val}" data-mk="${m}"${L ? ' data-ml="1"' : ''} aria-pressed="${v === val}">${lab}</button>`;
+  return `<div class="jk ${cls}" role="status"><b>${head}</b>${moonInfoHtml(L)}<span>ตั้งผลของ${m} (ระบบจำไว้ใช้ครั้งต่อไป)</span><div class="seg" role="group">${b('p','p','ผ่าน')}${b('h','h','อนุโลม')}${b('x','x','ไม่ผ่าน')}</div></div>`;
+}
+function dmsEval(){
+  const L = lunarApprox(); if(!L) return {L:null, st:''};
+  const wax = S.wax || L.wax, day = Number(S.ld || L.day), m = Number(S.lm) || 0;
+  const sun = (S.sun === '' || S.sun === undefined) ? null : Number(S.sun);
+  const c1 = m ? {hit: DMS_MONTH[m] === day, want: DMS_MONTH[m]} : null;
+  const c2 = sun !== null ? {hit: DMS_SUN[sun] === day, want: DMS_SUN[sun]} : null;
+  const st = ((c1 && c1.hit) || (c2 && c2.hit)) ? 'x' : (c1 && c2 ? 'p' : '');
+  return {L, wax, day, m, sun, c1, c2, st};
+}
+function dmsBox(){
+  const E = dmsEval(); if(!E.L) return '';
+  const res = h => h ? '<b>เข้าเกณฑ์ (ห้าม)</b>' : 'ไม่เข้าเกณฑ์';
+  const l1 = E.c1 ? `<span>เกณฑ์จันทรคติ: เดือน ${th(E.m)} ห้ามขึ้น/แรม ${th(E.c1.want)} ค่ำ · วันงาน ${E.wax} ${th(E.day)} ค่ำ → ${res(E.c1.hit)}</span>` : '<span>เกณฑ์จันทรคติ: เลือกเดือนจันทรคติในส่วนที่ ๑ ก่อน</span>';
+  const l2 = E.c2 ? `<span>เกณฑ์ดาว ๑: สถิตราศี${SIGNS[E.sun]} ห้ามขึ้น/แรม ${th(E.c2.want)} ค่ำ · วันงาน ${E.wax} ${th(E.day)} ค่ำ → ${res(E.c2.hit)}</span>` : '<span>เกณฑ์ดาว ๑: เลือกราศีที่ดาว ๑ สถิตในส่วนที่ ๑ ก่อน</span>';
+  const guess = S.edited ? '' : '<small>ค่ำนี้ประมาณจากคาบดวงจันทร์ ถ้าไม่ตรงปฏิทินให้กรอกค่ำเองในส่วนที่ ๑</small>';
+  const cls = E.st === 'x' ? 'bad' : E.st === 'p' ? 'good' : 'wait';
+  const head = E.st === 'x' ? 'ดิถีมหาสูญ — ไม่ผ่าน' : E.st === 'p' ? 'ดิถีมหาสูญ — ผ่าน' : 'ดิถีมหาสูญ — รอข้อมูล';
+  return `<div class="jk ${cls}" role="status"><b>${head}</b>${l1}${l2}${guess}</div>`;
+}
+const jkTag = i => {
+  if(['t6','t7','t8'].includes(i.k)) return S.ans[i.k] ? ` (${S.ans[i.k]})` : '';
+  if(i.k === 'd1' && JAKKHU[S.ans.d1]) return ` (${JAKKHU[S.ans.d1].nm})`;
+  if(i.k === 'd3'){
+    const E = kratingEval();
+    if(E.st === 'x') return ` (${[E.byDay ? `เลขวัน ${th(E.wn)}` : '', E.byMonth ? `เลขเดือน ${th(E.m)}` : ''].filter(Boolean).join(' และ ')} ตรงกับ ${E.wax} ${th(E.day)} ค่ำ)`;
+  }
+  if(i.k === 'd15'){
+    const E = enemyEval();
+    if(E.st === 'x') return ` (วัน${E.ev} เป็นศัตรูกับวันเกิดของ ${E.hit.map(ownerLine).join(', ')})`;
+  }
+  if(i.k === 'd4'){
+    const E = aykEval();
+    if(E.st === 'x') return ` (ดิถี${AYK_NAMES[E.idx]} ${E.wax} ${th(E.day)} ค่ำ เดือน ${th(E.m)} — ${AYK_NOTE[E.idx]})`;
+  }
+  if(i.k === 'd10'){
+    const E = lowEval();
+    if(E.bad && E.bad.length) return ` (${E.bad.join(', ')})`;
+    if(E.good && E.good.length) return ` (${E.good.map(g => g.n).join(', ')})`;
+    if(E.st === 'h') return ' (ไม่เข้าดิถีดีหรือไม่ดี)';
+  }
+  if(i.k === 'd14' && FLOATS[S.flo] && !FLOATS[S.flo].none) return ` (${FLOATS[S.flo].n} — ${FLOATS[S.flo].m})`;
+  if(i.k === 'd13' && SAP[S.sap]) return ` (${SAP[S.sap].n} — ${SAP[S.sap].m})`;
+  if(i.k === 'd9' && S.moon) return ` (${S.moon})`;
+  if(i.k === 't9' && S.lmoon) return ` (${S.lmoon})`;
+  if(i.k === 'd12'){
+    const r = []; if(KAL_BAD.includes(S.kalDay)) r.push('วัน' + S.kalDay); if(KAL_BAD.includes(S.kalTithi)) r.push('ดิถี' + S.kalTithi);
+    if(r.length) return ` (${r.join(', ')})`;
+  }
+  if(i.k === 'd11' && i.cr !== undefined && i.cr < 1){
+    const L = lunarApprox(), ban = L && BAN_BY_TITHI[Number(S.ld || L.day)];
+    if(ban) return ` (ค่ำนี้ห้าม${ban})`;
+  }
+  if(i.k === 'd2'){
+    const E = dmsEval(), r = [];
+    if(E.c1 && E.c1.hit) r.push(`เดือน ${th(E.m)} ${E.wax} ${th(E.day)} ค่ำ`);
+    if(E.c2 && E.c2.hit) r.push(`ดาว ๑ สถิตราศี${SIGNS[E.sun]} ${E.wax} ${th(E.day)} ค่ำ`);
+    if(r.length) return ` (${r.join(', ')})`;
+  }
+  return '';
+};
+function taksaChips(k){
+  const cur = (S.taksa || {})[k] || '';
+  return `<div class="tk" role="group" aria-label="ตำแหน่งในทักษา"><span class="tk-l">ตำแหน่งในทักษา</span><div class="chips">${TAKSA.map((n,i)=>`<button type="button" class="chip sm${n==='กาลกิณี'?' kk':''}" data-tk="${n}" data-tkk="${k}" aria-pressed="${cur===n}">${th(i+1)} ${n}</button>`).join('')}</div></div>`;
+}
+function itemRow(it, pts){
+  const a = S.ans[it.k] ?? '';
+  const b = (v, cls, lab) => `<button type="button" class="${cls}" data-a="${v}" aria-pressed="${a===v}">${lab}</button>`;
+  let ctl;
+  if(it.t === 'num'){
+    ctl = `<select data-num="${it.k}" aria-label="คะแนนจักขุมายา" style="width:auto"><option value="">เลือก 0–7</option>` +
+      [0,1,2,3,4,5,6,7].map(n=>`<option value="${n}"${String(a)===String(n)?' selected':''}>${th(n)} ${JAKKHU[n].nm}${[1,2,3].includes(n)?' (ไม่ผ่าน)':''}</option>`).join('') + `</select>`;
+  } else if(it.t === 'auto'){
+    ctl = '<span class="hint">คำนวณอัตโนมัติ</span>';
+  } else if(it.t === 'kal'){
+    const o = (cur) => '<option value="">เลือก</option>' + KAL.map(n=>`<option value="${n}"${cur===n?' selected':''}>${n}</option>`).join('');
+    ctl = `<div class="row" style="gap:8px"><label class="f" style="grid-auto-flow:column;align-items:center;gap:6px">วัน<select id="kalDay" style="width:auto">${o(S.kalDay)}</select></label><label class="f" style="grid-auto-flow:column;align-items:center;gap:6px">ดิถี<select id="kalTithi" style="width:auto">${o(S.kalTithi)}</select></label></div>`;
+  } else if(it.t === 'kb'){
+    ctl = `<div class="seg wrap" role="group">${KAL.map(n=>`<button type="button" class="${KAL_BAD.includes(n)?'x':'p'}" data-kb="${n}" aria-pressed="${a===n}">${n}</button>`).join('')}</div>`;
+  } else if(it.t === 'low'){
+    ctl = `<label class="f" style="grid-auto-flow:column;align-items:center;gap:6px">ตำรา<select id="tx" style="width:auto" aria-label="ตำราสำหรับค่าที่มี ก/ข"><option value="both"${S.tx==='both'?' selected':''}>ถือทั้ง ก และ ข</option><option value="ก"${S.tx==='ก'?' selected':''}>ก (หลวงวิศาลดรุณกร)</option><option value="ข"${S.tx==='ข'?' selected':''}>ข (สิงห์โต สุริยาอรักษ์)</option></select></label>`;
+  } else if(it.t === 'flo'){
+    ctl = `<select id="flo" aria-label="วันจม ทรุด ฟู ลอย หรือไม่เข้าข่าย" style="width:auto"><option value="">เลือกประเภทวัน</option>${[0,1,2,3,5,4].filter(i => FLOATS[i]).map(i => `<option value="${i}"${String(S.flo)===String(i)?' selected':''}>${FLOATS[i].n}</option>`).join('')}</select>`;
+  } else if(it.t === 'sap'){
+    ctl = `<select id="sap" aria-label="สัปตฤกษ์" style="width:auto"><option value="">เลือกสัปตฤกษ์</option>${SAP.map((s,i)=>`<option value="${i}"${String(S.sap)===String(i)?' selected':''}>${th(i+1)}. ${s.n} (${s.q})</option>`).join('')}</select>`;
+  } else if(it.t === 'sel'){
+    const L = it.k === 't9', cm = moonCur(L);
+    ctl = `<select id="${L ? 'lmoon' : 'moon'}" aria-label="${L ? 'ลัคนาสถิตฤกษ์' : 'ฤกษ์บน'}" style="width:auto"><option value="">เลือกฤกษ์</option>${MOONS.map((m,i)=>`<option value="${m}"${cm===m?' selected':''}>${th(i+1)}. ${m}</option>`).join('')}</select>`;
+  } else {
+    ctl = `<div class="seg" role="group">${b('p','p','ผ่าน')}${it.t==='pcf'?b('h','h','อนุโลม'):''}${b('x','x','ไม่ผ่าน')}</div>`;
+  }
+  return `<div class="item" data-k="${it.k}"><div class="row"><div class="nm">${esc(it.n)}${it.crit?' <span class="hint">· ข้อห้ามใหญ่</span>':''}<small>${pts.toFixed(2)} คะแนน</small></div>${ctl}</div>
+  
+  ${it.t==='num'?`<div class="jk-wrap">${jakkhuBox(a)}</div>`:(it.t==='auto'||it.t==='sel'||it.t==='kal'||it.t==='sap'||it.t==='flo'||it.t==='low'||it.k==='d11')?`<div class="jk-wrap" data-auto="${it.k}"></div>`:''}
+</div>`;
+}
+function clearSection(sec){
+  const drop = re => Object.keys(S.ans).filter(k => re.test(k)).forEach(k => delete S.ans[k]);
+  if(sec === 'day'){ drop(/^d\d/); S.moon = ''; S.kalDay = ''; S.kalTithi = ''; S.flo = ''; }
+  else if(sec === 'time'){ drop(/^t\d/); S.lmoon = ''; S.taksa = {}; S.sap = ''; drop(/^d13$/); }
+  else if(sec === 'star'){ drop(/^(s\d|c\d+_)/); }
+}
+function sectionCard(sec, title, extra=''){
+  const items = sectionItems(sec), sumW = items.reduce((a,i)=>a+wOf(i),0)||1;
+  return `<section class="card" id="sec-${sec}"><header><h2>${title}</h2><div class="hdr-r">${sec === 'day' ? '' : `<div class="seg" role="group" aria-label="ใช้หรือไม่ใช้ส่วนนี้"><button type="button" class="p" data-skip="${sec}" data-sv="0" aria-pressed="${!skipped(sec)}">ใช้ส่วนนี้</button><button type="button" class="x" data-skip="${sec}" data-sv="1" aria-pressed="${skipped(sec)}">ไม่ได้ดูส่วนนี้</button></div>`}<span class="max" data-max="${sec}"></span><button type="button" class="btn ghost sm" data-clr="${sec}">ล้างข้อมูลส่วนนี้</button></div></header>${extra}
+  ${skipped(sec) ? `<div class="cap" style="background:var(--warn-soft);color:var(--warn)">ไม่ได้ดู${SEC_NAME[sec]} — ไม่นำมาคิดคะแนน คิดจากส่วนที่เหลือแล้วปรับให้เต็ม ๑๐</div>` : items.map(i=>itemRow(i, SECTION_MAX[sec]*wOf(i)/sumW)).join('')}</section>`;
+}
+function weightsCard(){
+  const rows = (arr) => arr.map(i=>`<label>${esc(i.n.length>26?i.n.slice(0,26)+'…':i.n)}<input type="number" step="0.05" min="0" data-w="${i.k}" value="${wOf(i)}"></label>`).join('');
+  return `<details class="card set"><summary>ปรับน้ำหนักคะแนน (ระบบปรับให้รวมแต่ละส่วนเท่าคะแนนเต็มอัตโนมัติ)</summary>
+  <p class="hint">ส่วนที่ ๒ รวม ${SECTION_MAX.day} · ส่วนที่ ๓ รวม ${SECTION_MAX.time} · ส่วนที่ ๔ รวม ${SECTION_MAX.star} ข้อห้ามใหญ่: ถ้าไม่ผ่านคะแนนรวมไม่เกิน ${CAP.toFixed(1)} · จักขุมายาไม่ผ่านหักคะแนนรวม ${JK_PENALTY.toFixed(1)} · ดิถีมหาสูญไม่ผ่านหัก ${DMS_PENALTY.toFixed(1)} · กระทิงวันไม่ผ่านหัก ${KR_PENALTY.toFixed(1)} · ดิถีอายกรรมพรายไม่ผ่านหัก ${AYK_PENALTY.toFixed(1)} · ตรงวันพระหักคะแนนรวม ${WP_PENALTY.toFixed(1)}</p>
+  <div class="wgrid">${rows(DAY_ITEMS)}${rows(TIME_ITEMS)}${rows(curPurpose().items)}</div>
+  <div class="actions"><button type="button" class="btn ghost" id="wreset">คืนค่าน้ำหนักตั้งต้น</button></div></details>`;
+}
+var peOpen = false;
+/* ปรับคะแนนรายข้อของจุดประสงค์ให้รวม ๓.๐ พอดี (ใช้ค่าเป็นคะแนนจริงที่เห็นในหน้าคำนวณ) */
+function purNorm(p){
+  const T = SECTION_MAX.star, its = p.items; if(!its.length) return;
+  let sum = its.reduce((s, i) => s + Math.max(0, Number(wOf(i)) || 0), 0);
+  its.forEach(i => { i._v = sum > 0 ? Math.max(0, Number(wOf(i)) || 0) * T / sum : T / its.length; });
+  let acc = 0;
+  its.forEach((i, k) => { i.w = k === its.length - 1 ? Math.round((T - acc) * 100) / 100 : Math.round(i._v * 100) / 100; acc += i.w; delete i._v; if(W[i.k] !== undefined) delete W[i.k]; });
+  LS.set('fruk.weights', W);
+}
+PUR.forEach(purNorm); purPersist();
+const peTotal = p => p.items.reduce((s, i) => s + (Number(i.w) || 0), 0);
+function purposeExtra(){
+  const opts = purposes().map(p=>`<option value="${p.id}"${p.id===S.purpose?' selected':''}>${esc(p.name)}</option>`).join('');
+  const p = curPurpose();
+  const rows = p.items.map((it, i) => `<div class="perow"><div class="pemv"><button type="button" class="btn ghost sm" data-pmv="${i}" data-d="-1" aria-label="ขยับขึ้น"${i === 0 ? ' disabled' : ''}>▲</button><button type="button" class="btn ghost sm" data-pmv="${i}" data-d="1" aria-label="ขยับลง"${i === p.items.length - 1 ? ' disabled' : ''}>▼</button></div>
+    <input type="text" data-pf="n" data-px="${i}" value="${esc(it.n)}" aria-label="ข้อความรายการ ${i+1}">
+    <input type="number" min="0" step="0.5" data-pf="w" data-px="${i}" value="${wOf(it)}" aria-label="คะแนนรายการ ${i+1}" title="คะแนนของข้อนี้">
+    <button type="button" class="btn ghost sm" data-prm="${i}" aria-label="ลบรายการ ${i+1}">ลบ</button></div>`).join('');
+  return `<label class="f" style="margin-bottom:6px">จุดประสงค์ของฤกษ์<select id="purpose">${opts}</select></label>
+  <details class="set" id="pedit" style="margin:6px 0 4px"${peOpen ? ' open' : ''}><summary>แก้ไขรายการดาวของ “${esc(p.name)}” / เพิ่ม-ลบจุดประสงค์</summary>
+   <div class="pe">
+    <label class="f">ชื่อจุดประสงค์<input type="text" data-pename value="${esc(p.name)}"></label>
+    <div class="hint">ช่องตัวเลขคือ <b>คะแนนของข้อนั้น</b> (รวมกันต้องได้ ๓.๐) ถ้ารวมไม่ได้ ๓.๐ ตอนบันทึกระบบจะปรับสัดส่วนให้พอดี</div>
+    ${rows || '<div class="hint">ยังไม่มีรายการ กด “+ เพิ่มรายการ”</div>'}
+    <div class="hint" id="petot" style="font-weight:600">รวม ${peTotal(p).toFixed(2)} / ${SECTION_MAX.star.toFixed(1)} คะแนน</div>
+    <div class="actions" style="margin:4px 0 0"><button type="button" class="btn ghost sm" id="padd2">+ เพิ่มรายการ</button><button type="button" class="btn sm" id="psave2">💾 บันทึกและคำนวณคะแนนใหม่</button></div>
+    <div class="actions" style="margin:8px 0 0;border-top:1px solid var(--line);padding-top:10px"><button type="button" class="btn ghost sm" id="pnew2">+ จุดประสงค์ใหม่ (ว่าง)</button><button type="button" class="btn ghost sm" id="pdup2">คัดลอกจุดประสงค์นี้เป็นอันใหม่</button><button type="button" class="btn ghost sm" id="pdel2">ลบจุดประสงค์นี้</button><button type="button" class="btn ghost sm" id="preset2">คืนค่า “ขึ้นบ้านใหม่” ตั้งต้น</button></div>
+    <div class="hint" id="pemsg" role="status"></div>
+   </div></details>`;
+}
+function peRefresh(){ peOpen = true; purNorm(curPurpose()); purPersist(); const y = window.scrollY; renderForm(); window.scrollTo(0, y); }
+document.addEventListener('toggle', e => { if(e.target && e.target.id === 'pedit') peOpen = e.target.open; }, true);
+document.addEventListener('input', e => {
+  const t = e.target; if(!t.dataset) return;
+  const p = curPurpose();
+  if(t.dataset.pf){
+    const it = p.items[Number(t.dataset.px)]; if(!it) return;
+    if(t.dataset.pf === 'n') it.n = t.value;
+    else { const v = parseFloat(t.value); if(v >= 0){ it.w = v; if(W[it.k] !== undefined){ delete W[it.k]; LS.set('fruk.weights', W); } } }
+    purPersist();
+    const tt = document.getElementById('petot');
+    if(tt){ const live = [...document.querySelectorAll('[data-pf="w"]')].reduce((s, el) => s + (parseFloat(el.value) || 0), 0); tt.textContent = `รวม ${live.toFixed(2)} / ${SECTION_MAX.star.toFixed(1)} คะแนน${Math.abs(live - SECTION_MAX.star) > 0.005 ? ' — ตอนบันทึกจะปรับสัดส่วนให้รวม ๓.๐' : ''}`; }
+  } else if(t.hasAttribute('data-pename')){ p.name = t.value; purPersist(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if(!t.dataset) return;
+  if(t.dataset.pf || t.hasAttribute('data-pename')){
+    if(t.hasAttribute('data-pename') && !t.value.trim()) t.value = curPurpose().name = 'จุดประสงค์ไม่มีชื่อ';
+    peRefresh();
+  }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button'); if(!t) return;
+  const p = curPurpose(), newKey = () => `c${Date.now()}_${Math.floor(Math.random()*1e6)}`;
+  if(t.dataset.pmv !== undefined){
+    const i = Number(t.dataset.pmv), j = i + Number(t.dataset.d);
+    if(j >= 0 && j < p.items.length){ [p.items[i], p.items[j]] = [p.items[j], p.items[i]]; peRefresh(); }
+  } else if(t.dataset.prm !== undefined){
+    const it = p.items.splice(Number(t.dataset.prm), 1)[0];
+    if(it){ delete S.ans[it.k]; save(); } peRefresh();
+  } else if(t.id === 'padd2'){
+    p.items.push({k:newKey(), n:'รายการใหม่', w:0.5}); peRefresh();
+    const ins = document.querySelectorAll('[data-pf="n"]'); if(ins.length){ const l = ins[ins.length - 1]; l.focus(); l.select(); }
+  } else if(t.id === 'psave2'){
+    const nm = document.querySelector('[data-pename]'); if(nm && nm.value.trim()) p.name = nm.value.trim();
+    document.querySelectorAll('[data-pf]').forEach(el => {
+      const it = p.items[Number(el.dataset.px)]; if(!it) return;
+      if(el.dataset.pf === 'n') it.n = el.value.trim() || 'รายการใหม่';
+      else { const v = parseFloat(el.value); if(v >= 0){ it.w = v; if(W[it.k] !== undefined) delete W[it.k]; } }
+    });
+    LS.set('fruk.weights', W); peRefresh();
+    const m = $('#pemsg'); if(m){ m.textContent = '✓ บันทึกแล้ว และคำนวณคะแนนใหม่เรียบร้อย'; m.style.color = 'var(--good)'; }
+  } else if(t.id === 'pnew2'){
+    const id = 'c' + Date.now(); PUR.push({id, name:'จุดประสงค์ใหม่', items:[{k:newKey(), n:'รายการใหม่', w:1}]}); S.purpose = id; save(); peRefresh();
+  } else if(t.id === 'pdup2'){
+    const id = 'c' + Date.now(); PUR.push({id, name: p.name + ' (สำเนา)', items: p.items.map(it => ({k:newKey(), n:it.n, w:wOf(it)}))}); S.purpose = id; save(); peRefresh();
+  } else if(t.id === 'pdel2'){
+    if(PUR.length <= 1){ const m = $('#pemsg'); if(m){ m.textContent = 'ต้องเหลืออย่างน้อย ๑ จุดประสงค์'; m.style.color = 'var(--bad)'; } return; }
+    if(!t.classList.contains('armed')){ t.classList.add('armed'); t.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => { if(t.isConnected){ t.classList.remove('armed'); t.textContent = 'ลบจุดประสงค์นี้'; } }, 3000); return; }
+    PUR = PUR.filter(x => x.id !== p.id); S.purpose = PUR[0].id; save(); peRefresh();
+  } else if(t.id === 'preset2'){
+    const d = JSON.parse(JSON.stringify(PURPOSES_DEFAULT[0])), k = PUR.findIndex(x => x.id === d.id);
+    if(k >= 0) PUR[k] = d; else PUR.unshift(d); S.purpose = d.id; save(); peRefresh();
+  }
+});
+function renderForm(){
+  const L = lunarApprox();
+  const monOpts = '<option value="">เลือกเดือน —</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(S.lm)===String(i+1)?' selected':''}>เดือน ${th(i+1)}${i===0?' (อ้าย)':i===1?' (ยี่)':''}</option>`).join('');
+  const sunOpts = '<option value="">เลือกราศี —</option>'+SIGNS.map((g,i)=>`<option value="${i}"${String(S.sun)===String(i)?' selected':''}>${g}</option>`).join('');
+  $('#form').innerHTML = `
+  <section class="card"><header><h2>๑ ข้อมูลพื้นฐาน</h2></header>
+   <div class="f" style="font-size:13px;color:var(--muted);margin-bottom:6px">ผู้ขอฤกษ์ (เพิ่มได้หลายคน)</div>
+   <div id="people">${peopleHtml()}</div>
+   <div class="actions" style="margin-top:0"><button type="button" class="btn ghost" id="addp">+ เพิ่มผู้ขอฤกษ์</button></div>
+   <div class="hint" style="margin-top:14px">ข้างขึ้น/แรม ค่ำ และเดือนจันทรคติ คำนวณใหม่ทุกครั้งที่เปลี่ยนวันงานหรือเวลา แก้เองได้</div>
+   <div class="grid2" style="margin-top:8px">
+    <label class="f">วันงาน (ดวงฤกษ์)${thdHtml(S.date, 'id="date"')}</label>
+    <div id="lf" style="display:contents">${lfHtml()}</div>
+   </div>
+   <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" id="recalc">คำนวณค่ำและเดือนใหม่</button></div>
+   <div class="lunar" id="lunar"></div>
+   <div id="wp"></div>
+   <div class="kali" id="kali"></div>
+  </section>
+  ${sectionCard('day','๒ ฤกษ์วัน')}
+  ${sectionCard('time','๓ จุดเวลา (จุดฤกษ์)', `<div class="grid2" style="margin-bottom:8px"><label class="f">เวลา ๑ (เวลาฤกษ์)<input type="time" id="time" value="${S.time}"></label><label class="f">เวลา ๒ (ถึงเวลา ไม่บังคับ)<input type="time" id="time2" value="${S.time2 || ''}"></label></div><div class="tmline" id="tm-show">${timeLine()}</div>`)}
+  ${sectionCard('star','๔ ดาวสำคัญตามวัตถุประสงค์', purposeExtra())}
+  ${chartCard()}
+  ${l10Card()}
+  ${weightsCard()}`;
+  renderLunar(); renderResult();
+}
+function timeLine(){
+  return `เวลาฤกษ์ <b>${timeRange() || '--:--'} น.</b> · ${esc(dateTh().replace(/ เวลา .*$/, ''))}`;
+}
+function renderLunar(){
+  const tm = $('#tm-show'); if(tm) tm.innerHTML = timeLine();
+  renderWp();
+  const el = $('#lunar'); if(!el) return;
+  el.innerHTML = `${esc(dateTh())}<br>${esc(lunarText())}<small>ค่ำประมาณจากคาบดวงจันทร์ ตรวจกับปฏิทินก่อนใช้จริง</small>`;
+  renderKali();
+}
+function eventTaksa(){
+  const L = lunarApprox(); if(!L) return null;
+  if(L.wd !== 3) return WD[L.wd];
+  const night = S.wn ? S.wn === 'n' : parseInt((S.time||'12:00').split(':')[0], 10) >= 18;
+  return night ? 'ราหู' : 'พุธ';
+}
+function enemyEval(){
+  const ev = eventTaksa(), ow = owners();
+  if(!ev || !ow.length) return {ev, ow, hit:[], st:''};
+  const nm = o => o.wd === 7 ? 'ราหู' : WD[o.wd];
+  const hit = ow.filter(o => ENEMY[nm(o)] === ev);
+  return {ev, ow, hit, nm, st: hit.length ? 'x' : 'p'};
+}
+function enemyBox(){
+  const E = enemyEval();
+  if(!E.ev) return '';
+  if(!E.ow.length) return '<div class="jk wait" role="status"><b>วันศัตรู — รอข้อมูล</b><span>เลือกวันเกิดผู้ขอฤกษ์ในส่วนที่ ๑</span></div>';
+  const cls = E.st === 'x' ? 'bad' : 'good';
+  const lines = [`<span>วันงานคือวัน${E.ev} ศัตรูคือวัน${ENEMY[E.ev]}</span>`];
+  lines.push(E.st === 'x' ? `<span><b>ตรงกับวันเกิดของ ${E.hit.map(ownerLine).map(esc).join(', ')}</b></span>` : '<span>ไม่ตรงกับวันเกิดของผู้ขอฤกษ์</span>');
+  return `<div class="jk ${cls}" role="status"><b>วันศัตรู — ${E.st === 'x' ? 'ไม่ผ่าน' : 'ผ่าน'}</b>${lines.join('')}</div>`;
+}
+function renderKali(){
+  const el = $('#kali'); if(!el) return;
+  const row = (label, d, cls='') => { const k = kaliOf(d);
+    return `<div class="krow ${cls}"><span>${esc(label)}</span><span><b>วันกาลี: ${esc(dayLabel(k))}</b> · ดาวกาลี: ดาว ${th(PLANET_NO[k])} (${esc(k)})</span></div>`; };
+  const ev = eventTaksa(); let h = '<h3>กาลีตามทักษา</h3>';
+  const ow = owners();
+  h += ow.length ? ow.map(o => row(ownerLine(o), birthTaksa(o.wd))).join('')
+                       : '<div class="hint">เลือกวันเกิดผู้ขอฤกษ์เพื่อดูวันกาลี</div>';
+  if(ev){
+    h += row('วันงาน: วัน' + dayLabel(ev), ev, 'ev');
+    if(ev === 'พุธ' || ev === 'ราหู'){
+      const auto = parseInt((S.time||'12:00').split(':')[0], 10) >= 18 ? 'กลางคืน' : 'กลางวัน';
+      h += `<label class="f" style="max-width:280px">วันงานเป็นวันพุธ ใช้ทักษาของ<select id="wn"><option value="">อัตโนมัติ (พุธ${auto} ตามเวลา)</option><option value="d"${S.wn==='d'?' selected':''}>พุธกลางวัน</option><option value="n"${S.wn==='n'?' selected':''}>พุธกลางคืน (ราหู)</option></select></label>`;
+    }
+    const hit = ow.filter(o => kaliOf(birthTaksa(o.wd)) === ev);
+    if(ow.length) h += hit.length
+      ? `<div class="kmsg bad">วันงานตรงกับวันกาลีของ ${hit.map(ownerLine).map(esc).join(', ')}</div>`
+      : '<div class="kmsg good">วันงานไม่ตรงกับวันกาลีของผู้ขอฤกษ์</div>';
+  }
+  el.innerHTML = h;
+}
+
+/* ---- ใบสรุป ---- */
+function band(score){ return BANDS.find(b => score >= b.min); }
+/* สรุปฤกษ์เป็นเรื่องเล่า: ประโยคต่อกันเป็นคำบอกกล่าว */
+const joinTh = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(' ') + ' และ' + a[a.length - 1];
+const joinNames = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' และ' + a[a.length - 1];
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const plain = s => s.replace(/\*\*/g, '');
+/* สรุปฤกษ์: ย่อหน้าเล่าเรื่อง + รายการข้อ เน้นคำสำคัญด้วย ** ** */
+function storyBlocks(){
+  const L = lunarApprox(); if(!L) return [];
+  const R = buildReport(), c = R.c, out = [], pn = R.p.name;
+  const jk = JAKKHU[S.ans.d1], fe = floEval();
+  const own = owners().length ? ` ของ${joinNames(owners().map(o => `**${o.name}**`))}` : '';
+  const p1 = [`ฤกษ์นี้ตรงกับ**${dateTh()}** คือ**${lunarText()}** จัดไว้สำหรับ**${pn}**${own}`];
+  p1.push(wanPhra().yes ? 'วันนี้**เป็นวันพระ**' : 'วันนี้**ไม่ตรงกับวันพระ**');
+  if(jk && jk.ok) p1.push(`จักขุมายาของวันนี้อยู่ที่ช่อง**${jk.nm}** ซึ่งตำราโบราณกล่าวไว้ว่า “${jk.v}”`);
+  if(fe.f && !fe.f.none && !fe.f.neg && fe.st !== 'x') p1.push(`วันนี้เป็น**${fe.f.n}** คือ${fe.f.m}`);
+  out.push({t:'p', s: p1.join(' ')});
+
+  /* จุดเด่น: เล่าให้เห็นข้อดีที่เจาะจงกับงานนี้ */
+  const good = [];
+  if(S.moon){
+    const v = MV[S.moon], info = MOON_INFO[S.moon];
+    if(info && v !== 'x'){
+      const gain = MOON_GAIN[S.moon] || info.m;
+      good.push(moonMatch()
+        ? `**ฤกษ์บน** เป็น**${S.moon}** (${info.m}) ซึ่งตำราใช้กับงาน${pn}โดยตรง ตามตำราเป็นฤกษ์ที่เหมาะกับงาน${pn} และเอื้อต่อ${gain}`
+        : `**ฤกษ์บน** เป็น**${S.moon}** (${info.m}) ตามตำราถือเป็นนิมิตที่ดีต่อ${gain}`);
+    }
+  }
+  if(S.lmoon){
+    const v = LMV[S.lmoon], info = MOON_INFO[S.lmoon];
+    if(info && v !== 'x'){
+      const gain = MOON_GAIN[S.lmoon] || info.m;
+      good.push(moonMatch(1)
+        ? `**ลัคนาสถิตฤกษ์** เป็น**${S.lmoon}** (${info.m}) ซึ่งตำราใช้กับงาน${pn}โดยตรง ช่วงเวลา ${timeRange()} น. จึงเอื้อต่อ${gain}`
+        : `**ลัคนาสถิตฤกษ์** เป็น**${S.lmoon}** (${info.m}) ช่วงเวลา ${timeRange()} น. ตามตำราถือเป็นนิมิตที่ดีต่อ${gain}`);
+    }
+  }
+  const lo = lowEval();
+  lo.good.forEach(g => { if(!lo.bad.length) good.push(`**ฤกษ์ล่าง** ตรง**${g.n}** (${g.r}) — ${g.m}`); });
+  if(lo.pillow) good.push('**ดิถีเรียงหมอน** — เหมาะกับฤกษ์แต่งงาน');
+  const kv = kalEval();
+  const kgood = [['วัน', kv.d], ['ดิถี', kv.t]].filter(([, v]) => v && v !== '-' && !KAL_BAD.includes(v));
+  if(kgood.length){
+    good.push(`**กาลโยค** ${kgood.map(([k, v]) => `${k}เป็น**${v}**${KAL_GAIN[v] ? ` ตามตำราเอื้อต่อ${KAL_GAIN[v]}` : ' ซึ่งเป็นกาลโยคที่ดี'}`).join(' ส่วน')}`);
+  }
+  if(good.length){ out.push({t:'p', s:`จุดเด่นที่ส่งเสริม${pn}ในครั้งนี้`}); out.push({t:'ul', items: good}); }
+
+  const tgood = [['t6','ลัคนาราศี'],['t7','ยามเวลาฤกษ์'],['t8','ฤกษ์']].filter(([k]) => S.ans[k] && S.ans[k] !== '-' && !KAL_BAD.includes(S.ans[k]));
+  if(tgood.length){
+    out.push({t:'p', s:`ในส่วนจุดเวลา ฤกษ์ตั้งที่เวลา **${timeRange()} น.** กาลโยคที่เป็นคุณมีดังนี้`});
+    out.push({t:'ul', items: tgood.map(([k, lab]) => `**${lab}** เป็น**${S.ans[k]}**${KAL_INFO[S.ans[k]] ? ` — ${KAL_INFO[S.ans[k]]}` : ''}`)});
+  }
+
+  /* จุดที่ควรระวัง: เล่าแบบชั่งน้ำหนักว่าจุดดีมากกว่า และป้องกันได้ */
+  const weak = [];
+  if(lo.bad.length) weak.push(`ฤกษ์ล่างตรง${joinTh(lo.bad.map(n => `**${n}**`))}`);
+  if(fe.f && !fe.f.none && (fe.st === 'x' || (fe.f.neg && fe.st !== 'p'))) weak.push(`วันนี้เป็น**${fe.f.n}**`);
+  if(kv.st === 'x' || kv.st === 'h') weak.push(`กาลโยคส่วนที่เป็น${joinTh([kv.d, kv.t].filter(v => v && KAL_BAD.includes(v)).map(v => `**${v}**`)) || 'บางส่วน'}`);
+  ['t6','t7','t8'].forEach((k, i) => { if(KAL_BAD.includes(S.ans[k])) weak.push(`กาลโยค${['ลัคนาราศี','ยามเวลาฤกษ์','ฤกษ์'][i]}เป็น**${S.ans[k]}**`); });
+  R.bad.forEach(i => { if(!['d10','d12','d14','t6','t7','t8'].includes(i.k)) weak.push(`${i.n}`); });
+  const nGood = R.good.length, nBad = R.bad.length;
+  if(weak.length){
+    out.push({t:'p', s: nGood >= 2 * nBad
+      ? `มีจุดที่**ไม่ผ่านเกณฑ์เล็กน้อย** แต่เมื่อเทียบกับจุดที่**ผ่านเกณฑ์ถึง ${th(nGood)} ข้อ** จุดดีมีมากกว่าอย่างชัดเจน และเมื่อมี**ความตั้งใจประกอบพิธีให้ครบถ้วนตามขั้นตอน** ถือว่า**ใช้ได้ดี**`
+      : `มีจุดที่**ไม่ผ่านเกณฑ์ ${th(nBad)} ข้อ** เทียบกับจุดที่ผ่านเกณฑ์ ${th(nGood)} ข้อ ควรพิจารณารายละเอียดในเช็กลิสต์ประกอบ และประกอบพิธีให้ครบถ้วนตามขั้นตอน`});
+  }
+  if(R.complete){
+    out.push({t:'p', s:`โดยรวมฤกษ์นี้ได้ **${th(c.total.toFixed(1))} จากเต็ม ๑๐ คะแนน** อยู่ในเกณฑ์**${R.b.t}**`})
+  } else {
+    out.push({t:'p', s:`ขณะนี้กรอกข้อมูลแล้ว **${th(c.done)} จาก ${th(c.count)} ข้อ** คะแนน ${th(c.total.toFixed(1))} จึงยังเป็นค่าชั่วคราว`});
+  }
+  return out;
+}
+function buildReport(){
+  const c = calc(), p = curPurpose(), complete = c.done === c.count;
+  const all = [], rows = [];
+  for(const sec of ['day','time','star']) if(!skipped(sec)) for(const it of sectionItems(sec)){
+    const cr = credit(it); rows.push({...it, cr, sec});
+    if(cr !== null) all.push({...it, cr, sec});
+  }
+  const good = all.filter(i=>i.cr===1).sort((a,b)=>wOf(b)-wOf(a));
+  const bad = all.filter(i=>i.cr<1);
+  return {c, p, complete, good, bad, rows, b: band(c.total)};
+}
+function clNote(i){
+  if(i.cr === null) return '';
+  if(i.cr === .5) return (i.k==='d12'||i.k==='d13'||i.k==='d14'||i.k==='d10') ? ' (ผ่านแบบได้ครึ่งคะแนน)' : ' (ผ่านแบบอนุโลม)';
+  return '';
+}
+function clItem(i){
+  const st = i.cr === null ? 'wait' : i.cr > 0 ? 'ok' : 'no';
+  const mark = st === 'ok' ? '☑' : st === 'no' ? '☐' : '–';
+  const extra = (st === 'no' && i.k === 'd1' && JAKKHU[S.ans.d1]) ? ` — ${esc(JAKKHU[S.ans.d1].v)}` : '';
+  const tag = st === 'wait' ? ' (รอข้อมูล)' : (st === 'no' ? '' : '') + clNote(i);
+  const det = st === 'wait' ? '' : jkTag(i);
+  return `<li class="${st}"><span class="ck" aria-hidden="true">${mark}</span><span class="sr">${st === 'ok' ? 'ผ่าน' : st === 'no' ? 'ไม่ผ่าน' : 'รอข้อมูล'}: </span>${esc(i.n)}${esc(det)}${esc(tag)}${extra}</li>`;
+}
+function renderResult(){
+  if(typeof renderDock === 'function') renderDock();
+  for(const [k, fn] of [['d2', dmsBox], ['d3', kratingBox], ['d4', aykBox], ['d9', () => moonBox(0)], ['t9', () => moonBox(1)], ['d11', agniBox], ['d12', kalBox], ['d13', sapBox], ['d15', enemyBox], ['d14', floBox], ['d10', lowBox]]){ const el = document.querySelector(`[data-auto="${k}"]`); if(el) el.innerHTML = fn(); }
+  const R = buildReport(), {c} = R;
+  for(const sec of ['day','time','star']){
+    const el = document.querySelector(`[data-max="${sec}"]`);
+    if(el) el.innerHTML = c.secs[sec].skipped ? '<b>ไม่ได้ดู</b>' : `<b>${c.secs[sec].earned.toFixed(2)}</b> / ${c.secs[sec].max.toFixed(1)} · กรอก ${c.secs[sec].done}/${c.secs[sec].count}`;
+  }
+  const bars = [['day','ฤกษ์วัน'],['time','จุดเวลา'],['star','ดาวสำคัญ']].map(([k,l])=>{
+    const s = c.secs[k];
+    return `<div class="bar"><div class="lbl"><span>${l}</span><span>${s.skipped ? 'ไม่ได้ดู' : s.earned.toFixed(2) + ' / ' + s.max.toFixed(1)}</span></div><div class="tr"><div class="fl" style="width:${(s.earned/s.max*100).toFixed(0)}%"></div></div></div>`;
+  }).join('');
+  const verdict = R.complete
+    ? `<span class="verdict ${R.b.c}">${R.b.t}</span>`
+    : `<span class="verdict v-idle">กรอกแล้ว ${c.done}/${c.count} ข้อ</span>`;
+  const meta = `<div class="hint" style="text-align:center;margin-top:8px">${esc(dateTh())}<br>${esc(lunarText())}${owners().length?`<br>ผู้ขอฤกษ์: ${owners().map(o=>esc(ownerLine(o))).join(', ')}`:''}</div>`;
+  const pen = (c.pens || []).map(p => `<div class="cap">${esc(p.n)}: หักคะแนนรวม ${p.v.toFixed(1)} คะแนน</div>`).join('');
+  const cap = pen + (c.crit.length ? `<div class="cap">พลาดข้อห้ามใหญ่: ${c.crit.map(esc).join(', ')}<br>คะแนนรวมถูกจำกัดไม่เกิน ${CAP.toFixed(1)} (คะแนนก่อนจำกัด ${c.raw.toFixed(2)})</div>` : '');
+  let ex = '';
+  if(R.complete){
+    ex += `<h3>เหมาะกับ</h3><p style="margin:0;font-size:14px">${esc(R.p.name)} — ${R.b.d}</p>`;
+  } else {
+    ex += `<h3>สถานะ</h3><p style="margin:0;font-size:14px">ยังกรอกไม่ครบ คะแนนนี้เป็นค่าชั่วคราว</p>`;
+  }
+  const story = storyBlocks();
+  if(chartFilled()) ex += `<h3>ราศีจักรดวงฤกษ์</h3>${chartHtml(300)}`;
+  if(story.length) ex += `<h3>สรุปฤกษ์นี้</h3>${story.map(b => b.t === 'ul' ? `<ul class="story-ul">${b.items.map(i => `<li>${fmt(i)}</li>`).join('')}</ul>` : `<p class="story">${fmt(b.s)}</p>`).join('')}`;
+  if(noteHtml()) ex += `<h3>หมายเหตุจากอาจารย์</h3><div class="note-view">${noteHtml()}</div>`;
+  ex += `<h3>เช็กลิสต์ฤกษ์</h3>` + ['day','time','star'].map(sec => {
+    const rs = R.rows.filter(r => r.sec === sec);
+    const title = sec === 'day' ? 'ส่วนที่ ๒ ฤกษ์วัน' : sec === 'time' ? 'ส่วนที่ ๓ จุดเวลา' : 'ส่วนที่ ๔ ดาวสำคัญ';
+    if(!rs.length) return skipped(sec) ? `<h4 class="cl-h">${title}</h4><p class="hint" style="margin:0">ไม่ได้ดูหัวข้อนี้</p>` : '';
+    return `<h4 class="cl-h">${title}</h4><ul class="cl">${rs.map(clItem).join('')}</ul>`;
+  }).join('');
+  $('#result').innerHTML = `<h2 style="text-align:center">ผลคะแนนฤกษ์</h2>
+   <div class="score"><div class="n">${c.total.toFixed(1)}</div><div class="of">เต็ม ๑๐</div>${verdict}</div>${meta}
+   <div class="bars">${bars}</div>${cap}<div class="expl">${ex}</div>
+   <div class="actions"><button type="button" class="btn" id="copy">คัดลอกสรุป</button><button type="button" class="btn" id="exppdf">ส่งออก PDF ส่งลูกค้า</button><button type="button" class="btn" id="exppng">ส่งออกรูปภาพ (หน้า ๑)</button><button type="button" class="btn" id="hsave">เก็บประวัติฤกษ์นี้</button><button type="button" class="btn ghost" data-clr="all">ล้างข้อมูลทั้งหมด</button></div>
+   <div class="hint" id="pdfmsg" role="status" style="margin-top:6px"></div>
+   <div id="fallback" hidden><textarea id="fbta" rows="6" readonly></textarea></div>`;
+}
+function reportText(){
+  const R = buildReport(), {c} = R;
+  const L = [`ฤกษ์: ${dateTh()}`, lunarText(), `จุดประสงค์: ${R.p.name}`];
+  if(owners().length) L.push(`ผู้ขอฤกษ์: ${owners().map(ownerLine).join(', ')}`);
+  L.push(`คะแนนรวม ${c.total.toFixed(1)}/10${R.complete?` (${R.b.t})`:' (ยังกรอกไม่ครบ)'}`,
+    `ฤกษ์วัน ${c.secs.day.earned.toFixed(2)}/4 · จุดเวลา ${c.secs.time.earned.toFixed(2)}/3 · ดาวสำคัญ ${c.secs.star.earned.toFixed(2)}/3`);
+  if(c.crit.length) L.push(`พลาดข้อห้ามใหญ่: ${c.crit.join(', ')}`);
+  (c.pens || []).forEach(p => L.push(`${p.n} หักคะแนนรวม ${p.v.toFixed(1)} คะแนน`));
+  const story = storyBlocks();
+  if(story.length){ L.push(''); L.push('สรุปฤกษ์นี้'); story.forEach(b => b.t === 'ul' ? b.items.forEach(i => L.push('• ' + plain(i))) : L.push(plain(b.s))); L.push(''); }
+  if(noteText()){ L.push('หมายเหตุจากอาจารย์'); L.push(noteText()); L.push(''); }
+  L.push('เช็กลิสต์ (✅ ผ่าน/อนุโลม · ❌ ไม่ผ่าน)');
+  for(const sec of ['day','time','star']){
+    const rs = R.rows.filter(r => r.sec === sec && r.cr !== null); if(!rs.length) continue;
+    L.push(sec === 'day' ? 'ส่วน ๒ ฤกษ์วัน' : sec === 'time' ? 'ส่วน ๓ จุดเวลา' : 'ส่วน ๔ ดาวสำคัญ');
+    rs.forEach(i => L.push((i.cr > 0 ? '✅ ' : '❌ ') + i.n + (i.cr > 0 ? clNote(i) : jkTag(i))));
+  }
+  return L.join('\n');
+}
+
+/* ---- เหตุการณ์ ---- */
+const F = $('#form'), RS = $('#result');
+function setPressed(row){
+  const a = S.ans[row.dataset.k] ?? '';
+  row.querySelectorAll('button[data-a]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === a));
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.skip){
+    if(!S.skip) S.skip = {}; S.skip[t.dataset.skip] = t.dataset.sv === '1'; save();
+    const y = window.scrollY; renderForm(); window.scrollTo(0, y); return;
+  }
+  if(t.id === 'addp'){
+    S.people.push(blankPerson()); save(); renderPeople();
+    const all = document.querySelectorAll('[data-pn]'); if(all.length) all[all.length-1].focus();
+  } else if(t.dataset.pdel !== undefined){
+    S.people.splice(Number(t.dataset.pdel), 1); if(!S.people.length) S.people.push(blankPerson());
+    save(); renderPeople(); renderKali(); renderResult();
+  } else if(t.dataset.kb !== undefined){
+    const row = t.closest('.item'), k = row.dataset.k;
+    S.ans[k] = S.ans[k] === t.dataset.kb ? '' : t.dataset.kb;
+    row.querySelectorAll('button[data-kb]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kb === S.ans[k]));
+    save(); renderResult();
+  } else if(t.dataset.tk !== undefined){
+    const k = t.dataset.tkk; if(!S.taksa) S.taksa = {};
+    S.taksa[k] = S.taksa[k] === t.dataset.tk ? '' : t.dataset.tk;
+    t.closest('.tk').querySelectorAll('button[data-tk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tk === S.taksa[k]));
+    save(); renderResult();
+  } else if(t.dataset.a){
+    const row = t.closest('.item'), k = row.dataset.k;
+    S.ans[k] = S.ans[k] === t.dataset.a ? '' : t.dataset.a;
+    setPressed(row); save(); renderResult();
+  } else if(t.id === 'recalc'){
+    autoFill(); save(); renderLF(); renderLunar(); renderResult();
+  } else if(t.dataset.ms !== undefined){
+    const mk = t.dataset.mk; if(mk){ if(t.dataset.ml){ LMV[mk] = t.dataset.ms; LS.set('fruk.lmoonv', LMV); } else { MV[mk] = t.dataset.ms; LS.set('fruk.moonv', MV); } renderResult(); }
+  } else if(t.id === 'copy'){
+    const txt = reportText();
+    const fb = () => { $('#fallback').hidden = false; const ta = $('#fbta'); ta.value = txt; ta.focus(); ta.select(); };
+    try{ navigator.clipboard.writeText(txt).then(()=>{ t.textContent = 'คัดลอกแล้ว'; setTimeout(()=>{t.textContent='คัดลอกสรุป'},1500); }).catch(fb); }catch(err){ fb(); }
+  } else if(t.dataset.clr !== undefined){
+    if(t.dataset.armed){
+      clearTimeout(Number(t.dataset.armed));
+      (t.dataset.clr === 'all' ? ['day','time','star'] : [t.dataset.clr]).forEach(clearSection);
+      if(t.dataset.clr === 'all'){
+        S.note = ''; S.l10note = ''; S.l10img = '';
+        S.chart = {v:3, cells:Array.from({length:12}, () => [])}; chartImg = ''; LS.set('fruk.chartimg', '');
+      }
+      save(); renderForm();
+    } else {
+      t.dataset.orig = t.textContent; t.textContent = 'กดอีกครั้งเพื่อยืนยันล้าง'; t.classList.add('armed');
+      t.dataset.armed = String(setTimeout(() => { if(!t.isConnected) return; t.textContent = t.dataset.orig; t.classList.remove('armed'); delete t.dataset.armed; }, 3000));
+    }
+  } else if(t.id === 'wreset'){
+    W = {}; LS.set('fruk.weights', W); renderForm(); $('details.card.set').open = true;
+  } else if(t.id === 'padd'){
+    const name = $('#pnew').value.trim(); if(!name) return;
+    const id = 'c' + Date.now();
+    const items = $('#pitems').value.split('\n').map(s=>s.trim()).filter(Boolean).map((s,i)=>{
+      const [n, w] = s.split('|').map(x=>x.trim()); return {k:`${id}_${i}`, n, w: parseFloat(w) > 0 ? parseFloat(w) : 1};
+    });
+    if(!items.length) return;
+    customPurposes.push({id, name, items}); LS.set('fruk.purposes', customPurposes);
+    S.purpose = id; save(); renderForm();
+  } else if(t.id === 'pdel'){
+    customPurposes = customPurposes.filter(p=>p.id !== S.purpose); LS.set('fruk.purposes', customPurposes);
+    S.purpose = 'house'; save(); renderForm();
+  }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.pn !== undefined){ S.people[Number(t.dataset.pn)].name = t.value; save(); renderKali(); renderResult(); }
+  else if(t.dataset.pd !== undefined){
+    const i = Number(t.dataset.pd), p = S.people[i]; p.date = t.value;
+    const [y, m, d] = (t.value || '').split('-').map(Number);
+    if(y && m && d){
+      const w = new Date(y, m-1, d).getDay();
+      p.wd = (w === 3 && String(p.wd) === '7') ? '7' : String(w);
+      const sel = document.querySelector(`select[data-pw="${i}"]`); if(sel) sel.value = p.wd;
+    }
+    const hint = document.querySelector(`[data-pt="${i}"]`); if(hint) hint.textContent = p.date ? birthLabel(p.date) + birthTime(p) : '';
+    save(); renderKali(); renderResult();
+  }
+  else if(t.dataset.pbt !== undefined){ const i = Number(t.dataset.pbt), p = S.people[i]; p.btime = t.value; const hint = document.querySelector(`[data-pt="${i}"]`); if(hint) hint.textContent = p.date ? birthLabel(p.date) + birthTime(p) : ''; save(); renderDock(); }
+  else if(t.id === 'time2'){ S.time2 = t.value; save(); renderLunar(); renderResult(); }
+  else if(t.id === 'date' || t.id === 'time'){ S[t.id] = t.value; autoFill(); save(); renderLF(); renderLunar(); renderResult(); }
+  else if(t.id === 'ld'){ S.ld = t.value; S.edited = true; save(); renderLunar(); renderResult(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.pw !== undefined){ S.people[Number(t.dataset.pw)].wd = t.value; save(); renderKali(); renderResult(); }
+  else if(t.dataset.num){ S.ans[t.dataset.num] = t.value; save(); const w = t.closest('.item').querySelector('.jk-wrap'); if(w) w.innerHTML = jakkhuBox(t.value); renderResult(); }
+  else if(t.id === 'wps'){ S.wp = t.value; save(); renderWp(); renderResult(); }
+  else if(t.id === 'wax' || t.id === 'lm' || t.id === 'sun'){ S[t.id] = t.value; if(t.id !== 'sun') S.edited = true; save(); renderLunar(); renderResult(); }
+  else if(t.id === 'wn'){ S.wn = t.value; save(); renderKali(); renderResult(); }
+  else if(t.id === 'kalDay' || t.id === 'kalTithi'){ S[t.id] = t.value; save(); renderResult(); }
+  else if(t.id === 'tx'){ S.tx = t.value; save(); renderResult(); }
+  else if(t.id === 'flo'){ S.flo = t.value; save(); renderResult(); }
+  else if(t.id === 'sap'){ S.sap = t.value; save(); renderResult(); }
+  else if(t.id === 'moon'){ S.moon = t.value; save(); renderResult(); }
+  else if(t.id === 'lmoon'){ S.lmoon = t.value; save(); renderResult(); }
+  else if(t.id === 'purpose'){ S.purpose = t.value; save(); renderForm(); }
+  else if(t.dataset.w){
+    const v = parseFloat(t.value); if(!(v >= 0)) return;
+    W[t.dataset.w] = v; LS.set('fruk.weights', W); renderForm(); $('details.card.set').open = true;
+  }
+});
+
+
+/* ================= ราศีจักรดวงฤกษ์ ================= */
+/* ตำแหน่งช่อง (ตามภาพ) → ราศี: เมษกลางบน ราศีเพิ่มขึ้นเวียนทวนเข็มนาฬิกา */
+const ZC_KEYS = ['top_center','top_left','left_upper','left_center','left_lower','bottom_left','bottom_center','bottom_right','right_lower','right_center','right_upper','top_right'];
+/* กล่องที่วางเลขได้ในแต่ละช่อง (หน่วยกรอบ 400): [กลาง x, กลาง y, กว้าง, สูง] เรียงตามราศี เมษ…มีน */
+const ZC_BOX = [[200,110,46,110],[138,98,56,58],[108,142,70,52],[102,200,104,48],[108,258,70,52],[138,302,56,58],[200,290,46,110],[262,302,56,58],[292,258,70,52],[298,200,104,48],[292,142,70,52],[262,98,56,58]];
+const toTokens = str => { const m = String(str || '').replace(/[0-9]/g, d => '๐๑๒๓๔๕๖๗๘๙'[d]).replace(/\+/g, '').replace(/ลั|ล/g, 'ลั').match(/ลั|[๐-๙]/g); return m || []; };
+function seedChart(){
+  S.chart = {v:3, cells:['๑','๒','๓','๔','๕','๖','๗','๘','๙','๐','๑','๒'].map(() => [])};
+  const put = (i, t) => { S.chart.cells[i] = toTokens(t); };
+  put(1,'๐'); put(11,'๗'); put(10,'๘'); put(3,'๓'); put(2,'๒ลั'); put(4,'๕'); put(6,'๑๔๖๙');
+}
+/* ย้ายค่าเดิม: กาลโยค "ปลอด" → "-" และตำแหน่งตัวเลือกวันจม/ทรุด/ฟู/ลอย */
+if(S.floV !== 2){
+  if(S.flo === '3') S.flo = '4'; else if(S.flo === '4') S.flo = '3';
+  S.floV = 2;
+  ['t6','t7','t8'].forEach(k => { if(S.ans && S.ans[k] === 'ปลอด') S.ans[k] = '-'; });
+  if(S.kalDay === 'ปลอด') S.kalDay = '-'; if(S.kalTithi === 'ปลอด') S.kalTithi = '-';
+  LS.set('fruk.state', S);
+}
+if(!S.chart || S.chart.v !== 3 || !Array.isArray(S.chart.cells)){ seedChart(); LS.set('fruk.state', S); }
+let chartImg = LS.get('fruk.chartimg', '');
+let chartFile = null;
+const chartFilled = () => S.chart.cells.some(c => c && c.length);
+function zcSvg(){
+  const L = 'stroke:var(--muted);fill:none', a = 28, c = 200, R = 150;
+  const ch = Math.sqrt(R * R - a * a), dg = R * Math.SQRT1_2;
+  const ln = (x1, y1, x2, y2) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="${L}" stroke-width="1.2"/>`;
+  const lines = [ln(c - a, c - ch, c - a, c + ch), ln(c + a, c - ch, c + a, c + ch), ln(c - ch, c - a, c + ch, c - a), ln(c - ch, c + a, c + ch, c + a),
+    ln(c - a, c - a, c - dg, c - dg), ln(c + a, c - a, c + dg, c - dg), ln(c - a, c + a, c - dg, c + dg), ln(c + a, c + a, c + dg, c + dg)].join('');
+  return `<svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="150" style="${L}" stroke-width="1.8"/><circle cx="200" cy="200" r="144" style="${L}" stroke-width=".7"/>${lines}</svg>`;
+}
+/* จัดเลขในช่อง: เลือกขนาดตัวอักษรและจำนวนแถวให้พอดีกล่อง ไม่ล้นเส้น */
+function zcLayout(n, w, h){
+  for(const f of [24, 21, 18, 16, 14, 12, 10.5]){
+    const cw = f * 0.9, lh = f * 1.2;
+    const cols = Math.max(1, Math.floor(w / cw)), rows = Math.ceil(n / cols);
+    if(rows * lh <= h) return {f, cols, rows};
+  }
+  return {f: 10, cols: Math.max(1, Math.floor(w / 9)), rows: 99};
+}
+function chartHtml(px, fixed, noLeg, ch){
+  ch = ch || S.chart;
+  const u = fixed ? `${(fixed / 400).toFixed(4)}px` : '.25cqw';
+  const regs = ZC_BOX.map(([x, y, w, h], i) => {
+    const t = (ch.cells && ch.cells[i]) || []; if(!t.length) return '';
+    const {f, cols} = zcLayout(t.length, w, h);
+    const per = Math.ceil(t.length / Math.ceil(t.length / cols));
+    const rows = []; for(let k = 0; k < t.length; k += per) rows.push(t.slice(k, k + per));
+    const html = rows.map(r => `<div class="zrow">${r.map(k => k === 'ลั' ? '<b class="lg">ลั</b>' : `<b>${k}</b>`).join('')}</div>`).join('');
+    return `<div class="zr" style="left:${(x/4).toFixed(2)}%;top:${(y/4).toFixed(2)}%;font-size:calc(${u} * ${f})">${html}</div>`;
+  }).join('');
+  const leg = '<span><b class="lg">ลั</b> ลัคนา</span>' + ZC_PLANETS.map(p => `<span><b>${th(p.k)}</b> ${p.n}</span>`).join('');
+  return `<div class="zw" style="${fixed ? `width:${fixed}px;` : `max-width:${px || 360}px;container-type:inline-size;`}">${zcSvg()}${regs}</div>`;
+}
+function chartStatus(t, bad, pi){ const el = $(pi == null ? '#cstat' : `#pstat-${pi}`); if(el){ el.textContent = t || ''; el.style.color = bad ? 'var(--bad)' : 'var(--muted)'; } }
+function chartCard(){
+  return `<section class="card"><header><h2>ราศีจักรดวงฤกษ์</h2></header>
+   <div class="hint">อัปโหลดภาพราศีจักร ระบบจะอ่านดาวและลัคนาจากภาพ แล้ววาดผังใหม่ให้สวยในใบสรุปและ PDF (ภาพต้นฉบับไม่ถูกใส่ใน PDF)</div>
+   <div class="actions" style="margin-top:8px"><label class="btn" style="cursor:pointer">เลือกภาพราศีจักร<input type="file" id="cfile" accept="image/*" style="display:none"></label><button type="button" class="btn ghost" id="cclear">ล้างราศีจักร</button></div>
+   <div class="hint" id="cstat" role="status" style="margin-top:6px"></div>
+   <div class="cimg" id="cimg">${chartImgHtml()}</div>
+   <div id="cprev" style="max-width:360px;margin:0 auto">${chartHtml(360)}</div>${noteCard()}</section>`;
+}
+function chartImgHtml(){ return chartImg ? `<img src="${chartImg}" alt="ภาพราศีจักรที่อัปโหลด"><button type="button" class="btn ghost sm" id="cimgdel" style="margin-top:6px">ลบภาพ</button>` : ''; }
+function chartChanged(){ save(); const pv = $('#cprev'); if(pv) pv.innerHTML = chartHtml(360); renderResult(); }
+async function readChart(file, pi){
+  chartStatus('กำลังอ่านภาพ…', false, pi);
+  try{
+    const sample = await (window.claude && claude.use ? claude.use('sample') : null);
+    if(!sample){ chartStatus('การอ่านภาพใช้ได้เมื่อเปิดแอพในหน้า claude.ai เท่านั้น', true, pi); return; }
+    const prompt = `ภาพที่แนบคือ "ราศีจักร" โหราศาสตร์ไทยแบบวงกลม แบ่งเป็น ๑๒ ช่อง มีกรอบสี่เหลี่ยมเล็กอยู่กลางวง เส้นตั้ง ๒ เส้นและเส้นนอน ๒ เส้นลากผ่านขอบกรอบนั้นออกไปถึงขอบวง และมีเส้นทแยง ๔ เส้นจากมุมกรอบออกไปถึงขอบวง
+อ่านตัวอักษรในแต่ละช่อง แล้วตอบเป็น JSON object เดียว มี ๑๒ คีย์นี้ (ตามตำแหน่งในภาพ) ค่าเป็นสตริง:
+top_center = ช่องบนกลาง (ระหว่างเส้นตั้งสองเส้น ด้านบน); top_right = ช่องบนขวา (ขวาของเส้นตั้งขวา เหนือเส้นทแยง); right_upper = ขวาบน (ใต้เส้นทแยง เหนือเส้นนอนบน); right_center = ขวากลาง (ระหว่างเส้นนอนสองเส้น); right_lower = ขวาล่าง; bottom_right = ล่างขวา (ขวาของเส้นตั้งขวา ด้านล่าง); bottom_center = ล่างกลาง; bottom_left = ล่างซ้าย; left_lower = ซ้ายล่าง; left_center = ซ้ายกลาง; left_upper = ซ้ายบน; top_left = บนซ้าย
+กติกา: เลขดาวคือเลขไทย ๐-๙ ให้คัดลอกเรียงตามที่เห็นในช่อง (เช่น "๑๔๖๙") เลขดาวแต่ละตัว (๐ ๑ ๒ ๓ ๔ ๕ ๖ ๗ ๘ ๙) มีได้เพียงครั้งเดียวในทั้งผัง ไม่ต้องอ่านข้อความตรงกลางวง (เช่นองศา) และชื่อภาพ
+สำคัญมาก — ลัคนาคือตัวอักษรไทย "ลั" (พยัญชนะ ล และไม้หันอากาศ ั) ซึ่ง **มักเป็นสีแดง** อยู่ในช่องใดช่องหนึ่งเพียงช่องเดียว หน้าตาอาจคล้ายเลข ๙ หรือ ๘ ให้ตัดสินจากสีแดงและรูปทรงที่เป็นตัวอักษร ไม่ใช่ตัวเลข และถ้าสัญลักษณ์นั้นจะซ้ำกับเลขดาวที่มีแล้วในช่องอื่น ก็ต้องเป็น "ลั" ให้เขียนว่า "ลั" ในช่องนั้นตามลำดับที่เห็น (เช่น "๒ลั") ส่วนเลขดาวสีแดงตัวอื่นที่เป็นตัวเลข (ดาวพักร) ยังเป็นเลขตามปกติ และเครื่องหมาย "+" ไม่ใช่ลัคนา ให้ไม่ต้องสนใจ
+ช่องที่ว่างให้เป็น "" ห้ามเดาเลขที่มองไม่เห็น ตอบเฉพาะ JSON`;
+    const data = await sample.json(prompt, {images: [file], modelTier: 'complex'});
+    const cells = Array.from({length:12}, () => []);
+    ZC_KEYS.forEach((k, i) => { cells[i] = toTokens(data && data[k]); });
+    if(!cells.some(c => c.length)){ chartStatus('อ่านภาพไม่พบดาวในช่อง ลองใช้ภาพที่ชัดขึ้น', true, pi); return; }
+    if(pi != null){ S.people[pi].chart = {v:3, cells}; save(); renderPeople(); chartStatus('อ่านภาพแล้ว ตรวจกับภาพต้นฉบับอีกครั้ง', false, pi); renderDock(); return; }
+    S.chart = {v:3, cells}; chartChanged();
+    chartStatus('อ่านภาพแล้ว ตรวจผังด้านล่างเทียบกับภาพต้นฉบับอีกครั้ง');
+  }catch(err){
+    chartStatus(err && err.code === 'not_granted' ? 'ต้องอนุญาตให้แอพใช้ Claude ในการอ่านภาพก่อน' : 'อ่านภาพไม่สำเร็จ ลองอีกครั้ง', true, pi);
+  }
+}
+function shrinkBlob(f, cb, bad){
+  const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
+    c.toBlob(bl => bl ? cb(bl) : bad(), 'image/jpeg', .9);
+  }; im.onerror = bad; im.src = fr.result; };
+  fr.readAsDataURL(f);
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset && t.dataset.pcfile !== undefined && t.files && t.files[0]){
+    const pi = Number(t.dataset.pcfile), f = t.files[0]; t.value = '';
+    chartStatus('กำลังอ่านภาพ…', false, pi);
+    shrinkBlob(f, bl => readChart(bl, pi), () => chartStatus('เปิดภาพไม่ได้', true, pi)); return;
+  }
+  if(t.id === 'cfile' && t.files && t.files[0]){
+    const f = t.files[0]; t.value = '';
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
+      chartImg = c.toDataURL('image/jpeg', .85); LS.set('fruk.chartimg', chartImg);
+      const el = $('#cimg'); if(el) el.innerHTML = chartImgHtml();
+      c.toBlob(bl => { if(bl) readChart(bl); else chartStatus('เปิดภาพไม่ได้', true); }, 'image/jpeg', .9);
+    }; im.onerror = () => chartStatus('เปิดภาพไม่ได้', true); im.src = fr.result; };
+    fr.readAsDataURL(f);
+  }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset && t.dataset.pcclr !== undefined){ const pi = Number(t.dataset.pcclr); delete S.people[pi].chart; save(); renderPeople(); renderDock(); return; }
+  if(t.id === 'cimgdel'){ chartImg = ''; LS.set('fruk.chartimg', ''); const el = $('#cimg'); if(el) el.innerHTML = ''; }
+  else if(t.id === 'cclear'){
+    if(!t.classList.contains('armed')){ t.classList.add('armed'); t.textContent = 'กดอีกครั้งเพื่อล้าง'; setTimeout(() => { t.classList.remove('armed'); t.textContent = 'ล้างราศีจักร'; }, 3000); return; }
+    S.chart = {v:3, cells:Array.from({length:12}, () => [])}; chartImg = ''; LS.set('fruk.chartimg', ''); save(); renderForm();
+  }
+  else if(t.id === 'exppdf') exportPdf(t, false, 'pdf');
+  else if(t.id === 'exppng') exportPdf(t, false, 'png');
+  else if(t.id === 'exppdf2') exportPdf($('#exppdf') || t, true, t.dataset.mode || 'pdf');
+});
+
+/* ================= หมายเหตุจากอาจารย์ (rich text) ================= */
+const NOTE_COLORS = [['ดำ','#111111'],['แดง','#C0392B'],['น้ำเงิน','#1F4FBF'],['ม่วง','#7B2FBE'],['ส้ม','#D9730D']];
+function cssColorToHex(v){
+  const m = String(v || '').trim().match(/^#([0-9a-f]{6})$/i) || null;
+  if(m) return '#' + m[1].toUpperCase();
+  const r = String(v || '').match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/i);
+  if(r) return '#' + [r[1], r[2], r[3]].map(n => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+  return '';
+}
+/* กรอง HTML ให้เหลือเฉพาะ ตัวหนา ตัวเอียง สี ขึ้นบรรทัดใหม่ */
+function sanitizeNote(html){
+  const root = document.createElement('div'); root.innerHTML = String(html || '');
+  const walk = (n, st) => {
+    let out = '';
+    n.childNodes.forEach(c => {
+      if(c.nodeType === 3){ out += esc(c.nodeValue); return; }
+      if(c.nodeType !== 1) return;
+      const tag = c.tagName.toLowerCase(), ns = {...st};
+      if(tag === 'br'){ out += '<br>'; return; }
+      if(tag === 'b' || tag === 'strong') ns.b = 1;
+      if(tag === 'i' || tag === 'em') ns.i = 1;
+      if(/^(font|span)$/.test(tag)){
+        const col = cssColorToHex(tag === 'font' ? c.getAttribute('color') : c.style.color);
+        if(col) ns.c = col;
+        if(tag === 'span' && /^(bold|[6-9]00)$/.test(c.style.fontWeight)) ns.b = 1;
+        if(tag === 'span' && c.style.fontStyle === 'italic') ns.i = 1;
+      }
+      let inner = walk(c, ns);
+      if(tag === 'ul' || tag === 'ol'){ if(inner) out += `<${tag}>${inner}</${tag}>`; return; }
+      if(tag === 'li'){ out += `<li>${inner.replace(/(<br>)+$/, '') || '&nbsp;'}</li>`; return; }
+      if(/^(div|p)$/.test(tag) && inner){ inner = (out && !/<br>$/.test(out) ? '<br>' : '') + inner + '<br>'; out += inner; return; }
+      if(!inner) return;
+      if(tag === 'b' || tag === 'strong') inner = `<b>${inner}</b>`;
+      else if(tag === 'i' || tag === 'em') inner = `<i>${inner}</i>`;
+      else if(/^(font|span)$/.test(tag)){
+        const col = cssColorToHex(tag === 'font' ? c.getAttribute('color') : c.style.color);
+        if(col) inner = `<span style="color:${col}">${inner}</span>`;
+        if(tag === 'span' && /^(bold|[6-9]00)$/.test(c.style.fontWeight)) inner = `<b>${inner}</b>`;
+        if(tag === 'span' && c.style.fontStyle === 'italic') inner = `<i>${inner}</i>`;
+      }
+      out += inner;
+    });
+    return out;
+  };
+  return walk(root, {}).replace(/(<br>)+$/, '');
+}
+const noteText = (key) => {
+  const d = document.createElement('div'); d.innerHTML = sanitizeNote(S[key || 'note'] || '');
+  const walk = (node, depth) => {
+    let out = '';
+    node.childNodes.forEach(c => {
+      if(c.nodeType === 3){ out += c.nodeValue; return; }
+      const tag = c.tagName.toLowerCase();
+      if(tag === 'br'){ out += '\n'; return; }
+      if(tag === 'ul' || tag === 'ol'){
+        let n = 0;
+        if(out && !out.endsWith('\n')) out += '\n';
+        c.childNodes.forEach(li => {
+          if(li.nodeType !== 1) return;
+          if(li.tagName.toLowerCase() !== 'li'){ out += walk({childNodes:[li]}, depth + 1); return; }
+          n++;
+          const own = [...li.childNodes].filter(x => !(x.nodeType === 1 && /^(ul|ol)$/i.test(x.tagName)));
+          const sub = [...li.childNodes].filter(x => x.nodeType === 1 && /^(ul|ol)$/i.test(x.tagName));
+          out += '  '.repeat(depth) + (tag === 'ol' ? `${n}. ` : depth ? '◦ ' : '• ') + walk({childNodes:own}, depth).trim() + '\n';
+          sub.forEach(s => { out += walk({childNodes:[s]}, depth + 1); });
+        });
+        return;
+      }
+      out += walk(c, depth);
+    });
+    return out;
+  };
+  return walk(d, 0).replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+};
+function noteHtml(key){ key = key || 'note'; return noteText(key) ? sanitizeNote(S[key]) : ''; }
+function noteCard(key, title, hintTxt){
+  key = key || 'note';
+  return `<div class="notebox"><h3 style="margin:14px 0 4px;font:600 14px var(--f-body)">${title || 'หมายเหตุเพิ่มเติมจากอาจารย์'}</h3>
+   <div class="hint">${hintTxt || 'พิมพ์ได้หลายบรรทัด เลือกข้อความแล้วกดปุ่มเพื่อทำตัวหนา ตัวเอียง หรือเปลี่ยนสี ข้อความนี้จะแสดงใน PDF และรูปภาพที่ส่งออกด้วย'}</div>
+   <div class="ntool" role="toolbar" aria-label="จัดรูปแบบหมายเหตุ">
+    <button type="button" class="btn ghost sm" data-nf="bold" aria-label="ตัวหนา"><b>B</b></button>
+    <button type="button" class="btn ghost sm" data-nf="italic" aria-label="ตัวเอียง"><i>I</i></button>
+    <button type="button" class="btn ghost sm" data-nf="ul" aria-label="หัวข้อย่อย bullet">• รายการ</button>
+    <button type="button" class="btn ghost sm" data-nf="ol" aria-label="ลำดับเลข ๑ ๒ ๓">๑. ๒. ๓.</button>
+    <button type="button" class="btn ghost sm" data-nf="indent" aria-label="ย่อหน้าเข้า เป็นรายการย่อย">→ รายการย่อย</button>
+    <button type="button" class="btn ghost sm" data-nf="outdent" aria-label="ย่อหน้าออก">← ถอยออก</button>
+    ${NOTE_COLORS.map(([n, h]) => `<button type="button" class="btn ghost sm nc" data-nf="color" data-c="${h}" aria-label="สี${n}" title="${n}"><span style="background:${h}"></span>${n}</button>`).join('')}
+    <button type="button" class="btn ghost sm" data-nf="plain">ล้างรูปแบบ</button>
+   </div>
+   <div ${key === 'note' ? 'id="note" ' : ''}class="note-ed" data-nk="${key}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${title || 'หมายเหตุจากอาจารย์'}">${noteHtml(key)}</div></div>`;
+}
+document.addEventListener('mousedown', e => { if(e.target.closest && e.target.closest('[data-nf]')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-nf]'); if(!t) return;
+  const ed = t.closest('.notebox') && t.closest('.notebox').querySelector('.note-ed'); if(!ed) return; ed.focus();
+  const k = t.dataset.nf, key = ed.dataset.nk || 'note';
+  try{
+    if(k === 'bold') document.execCommand('bold');
+    else if(k === 'italic') document.execCommand('italic');
+    else if(k === 'color'){ document.execCommand('styleWithCSS', false, false); document.execCommand('foreColor', false, t.dataset.c); }
+    else if(k === 'ul') document.execCommand('insertUnorderedList');
+    else if(k === 'ol') document.execCommand('insertOrderedList');
+    else if(k === 'indent') document.execCommand('indent');
+    else if(k === 'outdent') document.execCommand('outdent');
+    else if(k === 'plain') document.execCommand('removeFormat');
+  }catch(err){}
+  S[key] = sanitizeNote(ed.innerHTML); save(); if(key === 'note') renderResult();
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t && t.classList && t.classList.contains('note-ed') && t.dataset.nk){ const key = t.dataset.nk; S[key] = sanitizeNote(t.innerHTML); save(); if(key === 'note') renderResult(); }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(t && t.classList && t.classList.contains('note-ed') && t.dataset.nk && e.key === 'Tab'){
+    const sel = window.getSelection(), n = sel && sel.anchorNode, el = n && (n.nodeType === 3 ? n.parentNode : n);
+    if(el && el.closest && el.closest('li')){ e.preventDefault(); document.execCommand(e.shiftKey ? 'outdent' : 'indent'); S[t.dataset.nk] = sanitizeNote(t.innerHTML); save(); if(t.dataset.nk === 'note') renderResult(); }
+  }
+});
+document.addEventListener('paste', e => {
+  if(e.target && e.target.classList && e.target.classList.contains('note-ed') && e.target.dataset.nk){
+    e.preventDefault();
+    const tx = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, tx);
+  }
+});
+
+/* ===== ดวงฤกษ์ : ๑๐ ลัคนา (รูป + หมายเหตุ ไปอยู่หน้า ๓ ของ PDF) ===== */
+function l10Card(){
+  return `<section class="card" id="sec-l10"><header><h2>ดวงฤกษ์ : ๑๐ ลัคนา</h2></header>
+   <div class="hint">ใส่รูปและหมายเหตุได้ (ไม่บังคับ) ถ้ากรอก ส่วนนี้จะไปอยู่เป็นหน้า ๓ ของ PDF</div>
+   <div class="actions" style="margin-top:8px"><label class="btn" style="cursor:pointer">+ เพิ่มรูปภาพ<input type="file" id="l10file" accept="image/*" style="display:none"></label><span id="l10btn">${l10BtnHtml()}</span></div>
+   <div class="cimg" id="l10img">${l10ImgHtml()}</div>
+   ${noteCard('l10note', 'หมายเหตุ', 'พิมพ์ได้หลายบรรทัด ใส่ตัวหนา ตัวเอียง สี และรายการได้ เหมือนหมายเหตุจากอาจารย์')}</section>`;
+}
+const l10ImgHtml = () => S.l10img ? `<img src="${S.l10img}" alt="รูปดวงฤกษ์ ๑๐ ลัคนา">` : '';
+const l10BtnHtml = () => S.l10img ? '<button type="button" class="btn ghost" id="l10del">ลบรูป</button>' : '';
+function l10Refresh(){ const a = document.getElementById('l10img'), b = document.getElementById('l10btn'); if(a) a.innerHTML = l10ImgHtml(); if(b) b.innerHTML = l10BtnHtml(); }
+function shrinkURL(file, max, q){
+  return new Promise((ok, no) => {
+    const fr = new FileReader(); fr.onerror = no;
+    fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', q)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('change', async e => {
+  if(e.target.id !== 'l10file' || !e.target.files[0]) return;
+  const f = e.target.files[0]; e.target.value = '';
+  try{ S.l10img = await shrinkURL(f, 1100, .82); save(); l10Refresh(); }catch(_){}
+});
+document.addEventListener('click', e => { if(e.target.id === 'l10del'){ S.l10img = ''; save(); l10Refresh(); } });
+function pdfPage3(){
+  const nh = noteHtml('l10note');
+  if(!S.l10img && !nh) return '';
+  return `<div class="pdfp"><div class="eb">ผลวิเคราะห์ฤกษ์</div><h1>ดวงฤกษ์ : ๑๐ ลัคนา</h1>
+   <div class="dt">${esc(dateTh())}</div><div class="hr"></div>
+   ${S.l10img ? `<div class="l10pic"><img src="${S.l10img}" alt=""></div>` : ''}
+   ${nh ? `<div class="note"><h3>หมายเหตุ</h3><div class="nb">${nh}</div></div>` : ''}</div>`;
+}
+
+/* ================= ส่งออก PDF (ภาพ A4 ๒ หน้า) ================= */
+const loadLib = (url, test) => new Promise((ok, no) => {
+  if(test()) return ok();
+  const s = document.createElement('script'); s.src = url; s.onload = ok; s.onerror = () => no(new Error('โหลดไลบรารีไม่ได้'));
+  document.head.appendChild(s);
+});
+function ownerBlock(){
+  const rows = S.people.filter(p => (p.name || '').trim() || p.date || (p.wd !== '' && p.wd !== undefined));
+  if(!rows.length) return '';
+  return `<div class="ownwrap"><h3>ผู้ขอฤกษ์</h3><div class="ownrow">${rows.map((p, i) => {
+    const nm = (p.name || '').trim() || `ผู้ขอฤกษ์ ${th(i+1)}`;
+    const bd = (p.date ? birthLabel(p.date) : (p.wd !== '' && p.wd !== undefined ? `เกิดวัน${WDX[p.wd]}` : '')) + (p.date || (p.wd !== '' && p.wd !== undefined) ? birthTime(p) : '');
+    return `<div class="pc"><b>${esc(nm)}</b>${bd ? `<small>${esc(bd)}</small>` : ''}</div>`;
+  }).join('')}</div></div>`;
+}
+function pdfPage1(R, lv){
+  lv = lv || 0;
+  const c = R.c, tot = c.total, pct = Math.max(0, Math.min(100, tot * 10));
+  const rc = tot >= 7 ? '#1F7A4D' : tot >= 5.5 ? '#B8862F' : '#B3342F';
+  const vcls = tot >= 7 ? 'good' : tot >= 5.5 ? '' : 'bad';
+  const RING = [132, 124, 116, 108, 100, 92][lv];
+  const hasNote = !!noteHtml();
+  const CH = (hasNote ? [270, 254, 238, 222, 206, 190] : [330, 312, 294, 276, 258, 240])[lv];
+  const bars = [['day','ฤกษ์วัน'],['time','จุดเวลา'],['star','ดาวสำคัญ']].map(([k, l]) => { const s = c.secs[k];
+    return `<div class="bar"><div class="lb"><span>${l}</span><span>${th(s.earned.toFixed(2))} / ${th(s.max.toFixed(1))}</span></div><div class="tr">${s.earned > 0.004 ? `<div class="fl" style="width:${(s.earned/s.max*100).toFixed(0)}%"></div>` : ''}</div></div>`; }).join('');
+  const story = storyBlocks().map(b => b.t === 'ul' ? `<ul class="story-ul">${b.items.map(i => `<li>${fmt(i)}</li>`).join('')}</ul>` : `<p class="story">${fmt(b.s)}</p>`).join('');
+  const rows = S.people.filter(p => (p.name || '').trim() || p.date || (p.wd !== '' && p.wd !== undefined));
+  const owners = rows.length ? `<div class="ownh"><span>ผู้ขอฤกษ์</span></div>${rows.map((p, i) => {
+    const nm = (p.name || '').trim() || `ผู้ขอฤกษ์ ${th(i+1)}`;
+    const bd = (p.date ? birthLabel(p.date) : (p.wd !== '' && p.wd !== undefined ? `เกิดวัน${WDX[p.wd]}` : '')) + (p.date || (p.wd !== '' && p.wd !== undefined) ? birthTime(p) : '');
+    return `<div class="pc"><b>${esc(nm)}</b>${bd ? `<small>${esc(bd)}</small>` : ''}</div>`; }).join('')}` : '';
+  const ring = `<div class="ring" style="width:${RING}px;height:${RING}px"><svg width="${RING}" height="${RING}" viewBox="0 0 170 170"><circle cx="85" cy="85" r="74" fill="none" stroke="#EADFC9" stroke-width="14"/><circle cx="85" cy="85" r="74" fill="none" stroke="${rc}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(pct*4.6496).toFixed(1)} 999" transform="rotate(-90 85 85)"/></svg><div style="width:${RING}px;height:${RING}px"><span class="n">${th(tot.toFixed(1))}</span><span class="o">เต็ม ๑๐</span></div></div>`;
+  const chart = chartFilled() ? chartHtml(0, CH, true) : '<div class="nochart">ยังไม่ได้ใส่ราศีจักร</div>';
+  const fitTxt = R.complete ? `${esc(R.p.name)} : ${esc(R.b.d)}` : `${esc(R.p.name)} : ยังกรอกไม่ครบ ผลเป็นค่าชั่วคราว`;
+  return `<div class="pdfp p1 l${lv}"><div class="hd"><div class="eb">ผลวิเคราะห์ฤกษ์</div><h1>ฤกษ์${esc(R.p.name)}</h1>
+   <div class="dt">${esc(dateTh())}</div><div class="lu">${esc(lunarText())}</div></div>
+   <div class="main"><div class="lcol">${owners}<div class="scw">${ring}${R.complete ? `<span class="vd ${vcls}">${esc(R.b.t)}</span>` : ''}<div class="bars">${bars}</div></div></div>
+    <div class="rbox"><h2>ดวงฤกษ์ : ราศีจักร</h2><div class="rin"><div class="chw">${chart}</div>${hasNote ? `<div class="notep"><h3>หมายเหตุ</h3><div class="nb">${noteHtml()}</div></div>` : ''}</div></div></div>
+   <div class="banner">${fitTxt}</div>
+   <div class="sumbox"><h2>สรุป</h2>${story}</div></div>`;
+}
+function pdfPage2(R){
+  const secs = ['day','time','star'].map(sec => {
+    const rs = R.rows.filter(r => r.sec === sec);
+    const title = sec === 'day' ? 'ส่วนที่ ๒ ฤกษ์วัน' : sec === 'time' ? 'ส่วนที่ ๓ จุดเวลา' : 'ส่วนที่ ๔ ดาวสำคัญ';
+    const s = R.c.secs[sec];
+    if(!rs.length) return skipped(sec) ? `<div class="sec-h">${title}<span>ไม่ได้พิจารณาหัวข้อนี้</span></div>` : '';
+    const li = rs.map(i => { const st = i.cr === null ? 'wait' : i.cr > 0 ? (i.cr < 1 ? 'half' : 'ok') : 'no';
+      const mark = st === 'wait' ? '–' : st === 'no' ? '✕' : '✓';
+      const note = st === 'wait' ? ' (รอข้อมูล)' : st === 'no' ? jkTag(i) : jkTag(i) + clNote(i);
+      return `<li class="${st}"><span class="ck">${mark}</span><span>${esc(i.n)}${esc(note)}</span></li>`; }).join('');
+    return `<div class="sec-h">${title}<span>${th(s.earned.toFixed(2))} / ${th(s.max.toFixed(1))}</span></div><ul class="cl">${li}</ul>`;
+  }).join('');
+  return `<div class="pdfp"><div class="eb">ผลวิเคราะห์ฤกษ์</div><h1>เช็กลิสต์ฤกษ์</h1>
+   <div class="dt">${esc(dateTh())}</div><div class="hr"></div>${secs}
+   <div class="ft">✓ ผ่าน / ผ่านแบบอนุโลม · ✕ ไม่ผ่าน · – รอข้อมูล</div></div>`;
+}
+function pdfName(){
+  const [y, m, d] = (S.date || '').split('-');
+  const first = S.people.find(p => (p.name || '').trim());
+  const nm = first ? first.name.trim() : 'ผู้ขอฤกษ์';
+  return `ฤกษ์ ${d}-${m}-${Number(y) + 543} ${nm}`.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+}
+/* ดาวน์โหลดไฟล์: ใช้ระบบของ Claude ถ้ามี ไม่งั้นใช้การดาวน์โหลดของเบราว์เซอร์ปกติ */
+async function getDl(){
+  try{ if(window.claude && claude.use){ const d = await claude.use('downloads'); if(d) return d; } }catch(_){}
+  return {save: async ({filename, data}) => {
+    const blob = data instanceof Blob ? data : new Blob([data], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }};
+}
+async function exportPdf(btn, force, mode, msgEl){
+  mode = mode || 'pdf';
+  const msg = msgEl || $('#pdfmsg'), say = t => { if(msg){ msg.className = 'hint'; msg.textContent = t; } };
+  if(!force){
+    const R0 = buildReport(), miss = R0.rows.filter(r => r.cr === null);
+    if(miss.length){
+      if(msg){
+        msg.className = 'cap';
+        msg.innerHTML = `<b>ยังกรอกข้อมูลไม่ครบ ${th(miss.length)} ข้อ</b> คะแนนและสรุปที่ส่งให้ลูกค้าจะเป็นค่าชั่วคราว<ul style="margin:6px 0 8px;padding-left:18px">${miss.slice(0, 8).map(i => `<li>${esc(i.n)}</li>`).join('')}${miss.length > 8 ? `<li>และอีก ${th(miss.length - 8)} ข้อ</li>` : ''}</ul><button type="button" class="btn ghost sm" id="exppdf2" data-mode="${mode}">ส่งออกทั้งที่ยังไม่ครบ</button>`;
+        msg.scrollIntoView({block:'nearest'});
+      }
+      return;
+    }
+  }
+  btn.disabled = true; say(mode === 'png' ? 'กำลังสร้างรูปภาพ…' : 'กำลังสร้าง PDF…');
+  let host;
+  try{
+    const dl = await getDl();
+    await loadLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => window.html2canvas);
+    if(mode === 'pdf') await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
+    const R = buildReport();
+    host = document.createElement('div'); host.className = 'pdfhost';
+    host.innerHTML = pdfPage1(R, 0); document.body.appendChild(host);
+    try{ await Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px Sarabun`, 'กข๑๒'))); await document.fonts.ready; }catch(e){}
+    /* ย่อให้หน้า ๑ พอดีหน้าเดียวโดยเลือกระดับเล็กที่สุดที่จำเป็น */
+    for(let lv = 0; lv <= 5; lv++){
+      host.innerHTML = pdfPage1(R, lv);
+      if(host.firstElementChild.offsetHeight <= 1123 + 2) break;
+    }
+    if(mode === 'png'){
+      const cv = await window.html2canvas(host.firstElementChild, {scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false});
+      const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+      await dl.save({filename: pdfName().replace(/\.pdf$/, '.png'), data: blob});
+      say('บันทึกรูปภาพแล้ว');
+      return;
+    }
+    host.insertAdjacentHTML('beforeend', pdfPage2(R) + pdfPage3());
+    const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4', orientation:'portrait', compress:true});
+    const SC = 2, PH = 1123 * SC, PW = 794 * SC;
+    let first = true;
+    const PHc = 1123, TOPM = 40, BOTM = 38;
+    const put = (cv, y0, y1, dy) => {
+      const part = document.createElement('canvas'); part.width = PW; part.height = PH;
+      const cx = part.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
+      const h = Math.max(1, Math.round((y1 - y0) * SC));
+      cx.drawImage(cv, 0, Math.round(y0 * SC), cv.width, Math.min(h, cv.height - Math.round(y0 * SC)), 0, Math.round(dy * SC), cv.width, Math.min(h, cv.height - Math.round(y0 * SC)));
+      if(!first) doc.addPage(); first = false;
+      doc.addImage(part.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297);
+    };
+    for(const pg of host.querySelectorAll('.pdfp')){
+      const cv = await window.html2canvas(pg, {scale:SC, backgroundColor:'#ffffff', useCORS:true, logging:false});
+      const H = cv.height / SC, top0 = pg.getBoundingClientRect().top;
+      if(H > PHc && H <= PHc * 1.04){
+        /* ล้นนิดเดียว: ย่อให้พอดีหน้าเดียว */
+        const part = document.createElement('canvas'); part.width = PW; part.height = PH;
+        const cx = part.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, PW, PH);
+        const k = PHc / H; cx.drawImage(cv, 0, 0, cv.width, cv.height, (PW - cv.width * k) / 2, 0, cv.width * k, PH);
+        if(!first) doc.addPage(); first = false;
+        doc.addImage(part.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297);
+        continue;
+      }
+      /* แบ่งหน้าที่ขอบของย่อหน้า/รายการ ไม่ตัดกลางบรรทัด */
+      const cuts = [...pg.querySelectorAll('.story, .story-ul > li, .cl li, .banner, .main')].map(e => e.getBoundingClientRect().bottom - top0).sort((p, q) => p - q);
+      let start = 0;
+      while(start < H - 4){
+        const avail = PHc - (start ? TOPM : 0);
+        if(H - start <= avail){ put(cv, start, H, start ? TOPM : 0); break; }
+        const lim = start + avail - BOTM;
+        const cut = cuts.filter(y => y <= lim && y > start + 120).pop() || lim;
+        put(cv, start, cut, start ? TOPM : 0);
+        start = cut + 4;
+      }
+    }
+    await dl.save({filename: pdfName(), data: doc.output('blob')});
+    say('บันทึกไฟล์แล้ว');
+  }catch(err){
+    say(err && err.code === 'declined' ? 'ยกเลิกการบันทึก' : 'สร้าง PDF ไม่สำเร็จ ลองอีกครั้ง' + (err && err.message ? ` (${err.message})` : ''));
+  }finally{
+    if(host) host.remove(); btn.disabled = false;
+  }
+}
+
+if(!S.wax || !S.ld || !S.lm) autoFill();
+renderForm();
+
+/* ===== บันทึกความรู้ ===== */
+const KB_COLORS = [['ดำ','#111111'],['แดง','#C0392B'],['น้ำเงิน','#1F4FBF'],['ส้ม','#D9730D'],['เหลือง','#E0A800']];
+let KB = LS.get('fruk.kb', []); if(!Array.isArray(KB)) KB = [];
+KB.forEach(n => { if(!Array.isArray(n.tags)) n.tags = []; if(!Array.isArray(n.imgs)) n.imgs = []; if(n.html == null) n.html = esc(n.body || '').replace(/\n/g,'<br>'); });
+let kbQ = '', kbTag = '', kbMsg = '';
+const kbEdit = new Set();
+function kbSave(){
+  try{ localStorage.setItem('fruk.kb', JSON.stringify(KB)); kbMsg = ''; }
+  catch(_){ kbMsg = 'พื้นที่จัดเก็บในเบราว์เซอร์เต็ม — ลองลบรูปภาพบางรูป'; }
+  const m = document.getElementById('kbmsg'); if(m) m.textContent = kbMsg;
+}
+const kbPlain = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent || ''; };
+function kbView(n){
+  return `<h3 class="kh">${esc(n.title || 'ไม่มีหัวข้อ')}</h3>
+    <div class="kbe kv">${n.html || ''}</div>
+    ${n.imgs.length ? `<div class="kimgs">${n.imgs.map(s => `<img src="${s}" alt="รูปประกอบ">`).join('')}</div>` : ''}
+    ${n.tags.length ? `<div class="ktags">${n.tags.map(t => `<button type="button" class="ktag" data-ktag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}`;
+}
+function kbForm(n){
+  return `<input class="kt" data-kf="title" value="${esc(n.title)}" placeholder="หัวข้อ เช่น ฤกษ์สร้างบ้านดี" aria-label="หัวข้อบันทึก">
+    <div class="ntool" role="toolbar" aria-label="จัดรูปแบบ">
+      <button type="button" class="btn ghost sm" data-kc="bold"><b>B</b> หนา</button>
+      <button type="button" class="btn ghost sm" data-kc="italic"><i>I</i> เอียง</button>
+      <button type="button" class="btn ghost sm" data-kc="plain">ตัวปกติ</button>
+      <button type="button" class="btn ghost sm" data-kc="ul">◎ รายการ</button>
+      <button type="button" class="btn ghost sm" data-kc="indent">→ ย่อย</button>
+      <button type="button" class="btn ghost sm" data-kc="outdent">← ถอย</button>
+      ${KB_COLORS.map(([c,h]) => `<button type="button" class="btn ghost sm nc" data-kc="color" data-c="${h}"><span style="background:${h}"></span>${c}</button>`).join('')}
+    </div>
+    <div class="kbe ke note-ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="เนื้อหา" data-kf="html">${n.html || ''}</div>
+    <div class="kimgs">${n.imgs.map((s,i) => `<span class="kim"><img src="${s}" alt="รูปประกอบ"><button type="button" class="kx" data-kimdel="${i}" aria-label="ลบรูป">×</button></span>`).join('')}</div>
+    <label class="btn ghost sm kup">+ เพิ่มรูปภาพ (ไม่บังคับ)<input type="file" accept="image/*" multiple hidden data-kfile></label>
+    <div class="ktags">${n.tags.map(t => `<span class="ktag">#${esc(t)} <button type="button" class="kx" data-ktagdel="${esc(t)}" aria-label="ลบแท็ก">×</button></span>`).join('')}
+      <input class="ktin" data-ktin placeholder="#แฮชแท็ก แล้วกด Enter" aria-label="เพิ่มแฮชแท็ก"></div>`;
+}
+function kbList(){
+  const box = document.getElementById('kbl'); if(!box) return;
+  const q = kbQ.trim().toLowerCase().replace(/^#/, '');
+  const items = KB.filter(n => (!kbTag || n.tags.includes(kbTag)) &&
+    (!q || (n.title + ' ' + kbPlain(n.html) + ' ' + n.tags.join(' ')).toLowerCase().includes(q)));
+  box.innerHTML = items.length ? items.map(n => {
+    const ed = kbEdit.has(n.id);
+    return `<article class="kbn${ed ? ' editing' : ''}" data-id="${n.id}">
+      <div class="kbtop"><button type="button" class="kbtn" data-kedit="${n.id}">${ed ? '✓ เสร็จ' : '✎ แก้ไข'}</button><button type="button" class="kd" data-kdel="${n.id}">ลบ</button></div>
+      ${ed ? kbForm(n) : kbView(n)}</article>`;
+  }).join('') : `<p style="color:var(--muted)">${KB.length ? 'ไม่พบบันทึกที่ค้นหา' : 'ยังไม่มีบันทึก กด “+ เพิ่มบันทึก” เพื่อเริ่มต้น'}</p>`;
+}
+function kbTags(){
+  const all = [...new Set(KB.flatMap(n => n.tags))].sort((x,y) => x.localeCompare(y,'th'));
+  const el = document.getElementById('kbtags'); if(!el) return;
+  el.innerHTML = all.map(t => `<button type="button" class="ktag${kbTag === t ? ' on' : ''}" data-ktag="${esc(t)}">#${esc(t)}</button>`).join('');
+}
+function kbRender(){
+  document.getElementById('kbp').innerHTML = `<div class="kbbar"><input id="kbq" type="search" placeholder="ค้นหาบันทึก หรือ #แฮชแท็ก" aria-label="ค้นหา" value="${esc(kbQ)}"><button type="button" class="kadd" id="kbadd">+ เพิ่มบันทึก</button>
+    <button type="button" class="btn ghost sm" id="kbexp">⭳ สำรองบันทึก</button><label class="btn ghost sm" style="cursor:pointer">⭱ นำเข้าบันทึก<input type="file" accept=".json,application/json" hidden id="kbimp"></label></div>
+    <p class="hint" style="margin:0">บันทึกเก็บในเบราว์เซอร์เครื่องนี้ หากจะดูบนเครื่องอื่น ให้กด “สำรองบันทึก” แล้วนำไฟล์ไป “นำเข้าบันทึก” ที่เครื่องนั้น</p>
+    <div id="kbtags" class="ktags"></div><p id="kbmsg" class="kwarn" role="alert">${esc(kbMsg)}</p><div id="kbl" class="kbgrid"></div>`;
+  kbTags(); kbList();
+}
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.getElementById('calcp').hidden = t !== 'calc';
+  document.getElementById('kbp').hidden = t !== 'kb';
+  document.getElementById('histp').hidden = t !== 'hist';
+  document.getElementById('clp').hidden = t !== 'cl';
+  const sp = document.getElementById('syncp'); if(sp) sp.hidden = t !== 'sync';
+  if(t === 'sync') syncRender();
+  if(t === 'cl') clRender();
+  if(t === 'hist') histRender();
+  const dk = document.getElementById('dock'); if(dk) dk.style.display = t === 'calc' ? '' : 'none';
+  if(t === 'kb') kbRender();
+  try{ localStorage.setItem('fruk.tab', t); }catch(_){}
+}
+const kbNote = el => KB.find(n => n.id === el.closest('.kbn').dataset.id);
+function kbAddTag(inp){
+  const n = kbNote(inp); const v = inp.value.replace(/[#,]/g,'').trim();
+  if(v && !n.tags.includes(v)){ n.tags.push(v); kbSave(); }
+  inp.value = ''; kbList(); kbTags();
+  const f = document.querySelector(`.kbn[data-id="${n.id}"] [data-ktin]`); if(f) f.focus();
+}
+function kbShrink(file){
+  return new Promise((ok, no) => {
+    const fr = new FileReader(); fr.onerror = no;
+    fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+      const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+      ok(c.toDataURL('image/jpeg', 0.72)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+let kbActive = null;
+document.addEventListener('focusin', e => { if(e.target.classList && e.target.classList.contains('ke')) kbActive = e.target; });
+document.addEventListener('mousedown', e => { if(e.target.closest && e.target.closest('[data-kc]')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const T = e.target.closest ? e.target : e.target.parentElement; if(!T || !T.closest) return;
+  const tb = T.closest('.tab'); if(tb) return showTab(tb.dataset.tab);
+  if(T.id === 'kbadd'){ const n = {id:'n'+Date.now(), title:'', html:'', tags:[], imgs:[], t:Date.now()}; KB.unshift(n); kbEdit.add(n.id); kbSave(); kbQ=''; kbTag=''; kbRender(); const f = document.querySelector('.kbn .kt'); if(f) f.focus(); return; }
+  if(T.id === 'kbexp'){ kbExport(T); return; }
+  if(T.id === 'kbcopy'){ const o = document.getElementById('kbout'); o.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} T.textContent = ok ? '✓ คัดลอกแล้ว' : 'กดค้างที่ช่องข้อความแล้วเลือกคัดลอกเอง'; return; }
+  if(T.id === 'kbpaste'){ kbImportText(document.getElementById('kbin').value); return; }
+  const c = T.closest('[data-kc]');
+  if(c){ const ed = kbActive && kbActive.isConnected ? kbActive : c.closest('.kbn').querySelector('.ke'); if(!ed) return; ed.focus(); const k = c.dataset.kc;
+    try{
+      if(k === 'bold') document.execCommand('bold'); else if(k === 'italic') document.execCommand('italic');
+      else if(k === 'plain'){ document.execCommand('removeFormat'); document.execCommand('styleWithCSS', false, false); document.execCommand('foreColor', false, '#111111'); }
+      else if(k === 'color'){ document.execCommand('styleWithCSS', false, false); document.execCommand('foreColor', false, c.dataset.c); }
+      else if(k === 'ul') document.execCommand('insertUnorderedList'); else if(k === 'indent') document.execCommand('indent'); else if(k === 'outdent') document.execCommand('outdent');
+    }catch(_){}
+    const n = kbNote(ed); n.html = sanitizeNote(ed.innerHTML); n.t = Date.now(); kbSave(); return; }
+  const ke = T.closest('[data-kedit]');
+  if(ke){ const id = ke.dataset.kedit; if(kbEdit.has(id)) kbEdit.delete(id); else kbEdit.add(id); kbList(); kbTags(); return; }
+  const tg = T.closest('[data-ktag]');
+  if(tg){ kbTag = kbTag === tg.dataset.ktag ? '' : tg.dataset.ktag; kbTags(); kbList(); return; }
+  const td = T.closest('[data-ktagdel]');
+  if(td){ const n = kbNote(td); n.tags = n.tags.filter(x => x !== td.dataset.ktagdel); kbSave(); kbList(); kbTags(); return; }
+  const idl = T.closest('[data-kimdel]');
+  if(idl){ const n = kbNote(idl); n.imgs.splice(+idl.dataset.kimdel, 1); kbSave(); kbList(); return; }
+  const d = T.closest('[data-kdel]');
+  if(d){ if(!d.classList.contains('arm')){ d.classList.add('arm'); d.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => { if(d.isConnected){ d.classList.remove('arm'); d.textContent = 'ลบ'; } }, 3000); return; }
+    KB = KB.filter(n => n.id !== d.dataset.kdel); fdel(d.dataset.kdel); kbEdit.delete(d.dataset.kdel); kbSave(); kbList(); kbTags(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.id === 'kbq'){ kbQ = t.value; kbList(); return; }
+  if(!t.dataset || !t.dataset.kf) return;
+  const n = kbNote(t); if(!n) return;
+  n[t.dataset.kf] = t.dataset.kf === 'html' ? sanitizeNote(t.innerHTML) : t.value; n.t = Date.now(); kbSave();
+});
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if(t.dataset && t.dataset.ktin !== undefined && (e.key === 'Enter' || e.key === ',')){ e.preventDefault(); kbAddTag(t); return; }
+  if(t.classList && t.classList.contains('ke') && e.key === 'Tab'){
+    const s = getSelection(), nd = s && s.anchorNode, el = nd && (nd.nodeType === 3 ? nd.parentNode : nd);
+    if(el && el.closest && el.closest('li')){ e.preventDefault(); document.execCommand(e.shiftKey ? 'outdent' : 'indent'); const n = kbNote(t); n.html = sanitizeNote(t.innerHTML); kbSave(); }
+  }
+});
+document.addEventListener('paste', e => {
+  if(e.target.classList && e.target.classList.contains('ke')){ e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); }
+});
+function kbImportText(txt){
+  const out = document.getElementById('kbmsg');
+  try{
+    const j = JSON.parse(txt); const arr = Array.isArray(j) ? j : j.notes;
+    if(!Array.isArray(arr)) throw 0;
+    let add = 0, upd = 0;
+    arr.forEach(x => { if(!x || !x.id) return;
+      const n = {id:String(x.id), title:String(x.title||''), html:sanitizeNote(x.html||''), tags:(x.tags||[]).map(String), imgs:(x.imgs||[]).filter(s => /^data:image\//.test(s)), t:+x.t||Date.now()};
+      const i = KB.findIndex(k => k.id === n.id);
+      if(i < 0){ KB.push(n); add++; } else if(n.t > (KB[i].t||0)){ KB[i] = n; upd++; } });
+    KB.sort((a,b) => (b.t||0) - (a.t||0)); kbSave(); kbRender();
+    document.getElementById('kbmsg').textContent = `นำเข้าแล้ว: เพิ่มใหม่ ${add} รายการ อัปเดต ${upd} รายการ`;
+  }catch(_){ if(out) out.textContent = 'ข้อมูลไม่ถูกต้อง นำเข้าไม่ได้'; }
+}
+function kbPanel(json){
+  let p = document.getElementById('kbbk'); if(p) p.remove();
+  p = document.createElement('div'); p.id = 'kbbk'; p.className = 'kbn';
+  p.innerHTML = `<b>สำรอง / นำเข้าแบบคัดลอกข้อความ</b>
+    <span class="hint">เครื่องนี้บันทึกไฟล์ไม่ได้ ให้กด “คัดลอกข้อมูลสำรอง” แล้ววางเก็บไว้ (เช่นในโน้ตหรือ LINE Keep) และที่เครื่องปลายทางวางข้อความในช่องล่างแล้วกด “นำเข้าจากข้อความ”</span>
+    <textarea readonly rows="4" id="kbout" style="width:100%;font:12px monospace"></textarea>
+    <div class="kbtop" style="justify-content:flex-start"><button type="button" class="kbtn" id="kbcopy">คัดลอกข้อมูลสำรอง</button></div>
+    <textarea rows="4" id="kbin" placeholder="วางข้อมูลสำรองที่นี่" style="width:100%;font:12px monospace"></textarea>
+    <div class="kbtop" style="justify-content:flex-start"><button type="button" class="kbtn" id="kbpaste">นำเข้าจากข้อความ</button></div>`;
+  document.getElementById('kbmsg').after(p);
+  document.getElementById('kbout').value = json;
+}
+async function kbExport(btn){
+  const old = btn.textContent;
+  try{
+    const json = JSON.stringify({app:'fruk-kb', v:1, notes:KB});
+    const dl = await getDl();
+    if(!dl){ kbPanel(json); btn.textContent = old; return; }
+    const d = new Date(), p = n => String(n).padStart(2,'0');
+    await dl.save({filename: `บันทึกความรู้ฤกษ์ ${d.getFullYear()+543}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`, data: json});
+    btn.textContent = '✓ บันทึกไฟล์แล้ว';
+  }catch(err){ const c = err && (err.code || err.message) || 'unknown'; btn.textContent = c === 'declined' ? 'ยกเลิกการบันทึก' : 'สำรองไม่สำเร็จ (' + c + ')'; if(c !== 'declined') kbPanel(JSON.stringify({app:'fruk-kb', v:1, notes:KB})); }
+  setTimeout(() => { if(btn.isConnected) btn.textContent = old; }, 2500);
+}
+document.addEventListener('change', async e => {
+  if(e.target.id === 'kbimp'){
+    const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    kbImportText(await f.text()); return;
+  }
+  const t = e.target; if(!(t.dataset && t.dataset.kfile !== undefined)) return;
+  const n = kbNote(t); const fs = [...t.files]; t.value = '';
+  for(const f of fs){ try{ n.imgs.push(await kbShrink(f)); }catch(_){} }
+  n.t = Date.now(); kbSave(); kbList();
+});
+
+/* ===== แถบดวงที่ลอยค้างด้านบน ===== */
+var dockOpen = (() => { try{ const v = localStorage.getItem('fruk.dock'); return v === null ? window.innerWidth >= 760 : v === '1'; }catch(_){ return true; } })();
+function redDay(s){ return esc(s).replace(/วัน(อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์)/g, '<b class="rd">วัน$1</b>'); }
+function renderDock(){
+  const el = document.getElementById('dock'); if(!el) return;
+  const filled = p => p.chart && p.chart.cells.some(c => c && c.length);
+  const people = S.people.filter(p => filled(p) || (p.name || '').trim() || p.date || (p.wd !== '' && p.wd !== undefined));
+  const hasF = chartFilled();
+  if(!hasF && !people.length){ el.hidden = true; return; }
+  el.hidden = false;
+  const nm = p => (p.name || '').trim() || `ผู้ขอฤกษ์ ${th(S.people.indexOf(p) + 1)}`;
+  let tot = ''; try{ tot = th(buildReport().c.total.toFixed(1)); }catch(_){}
+  const cols = [];
+  cols.push(`<div class="dc"><b class="dt">ดวงฤกษ์</b>${hasF ? chartHtml(0, 150) : '<p class="hint">ยังไม่มีราศีจักรดวงฤกษ์</p>'}
+    <div class="dinfo"><span>${redDay(dateTh().replace(/ เวลา .*$/, ''))}</span><span>เวลา <b>${esc(timeRange() || '--:--')}</b> น.</span><span>${redDay(lunarText())}</span>${tot ? `<span class="dtot">คะแนนตอนนี้ ${tot} / ๑๐</span>` : ''}</div></div>`);
+  people.forEach(p => {
+    const birth = (p.date ? birthLabel(p.date) : (p.wd !== '' && p.wd !== undefined ? 'เกิดวัน' + WDX[p.wd] : '')) + birthTime(p);
+    cols.push(`<div class="dc"><b class="dt">ดวงผู้ขอฤกษ์ · ${esc(nm(p))}</b>${filled(p) ? chartHtml(0, 150, 0, p.chart) : '<p class="hint">ยังไม่ได้ใส่ราศีจักร (กด “+ ราศีจักรลูกดวง” ในข้อ ๑)</p>'}
+      <div class="dinfo">${birth ? `<span>${redDay(birth)}</span>` : ''}</div></div>`);
+  });
+  const sum = (hasF ? 'ดวงฤกษ์' : '') + people.map((p, i) => (hasF || i ? ' · ' : '') + nm(p)).join('');
+  el.innerHTML = `<div class="dkbar"><span>ดวงที่ใช้ดู: <b>${esc(sum)}</b></span><button type="button" class="btn ghost sm" id="dkt" aria-expanded="${dockOpen}">${dockOpen ? '▲ ย่อ' : '▼ แสดงดวง'}</button></div>${dockOpen ? `<div class="dkrow" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.join('')}</div>` : ''}`;
+}
+document.addEventListener('click', e => {
+  if(e.target.id === 'dkt'){ dockOpen = !dockOpen; try{ localStorage.setItem('fruk.dock', dockOpen ? '1' : '0'); }catch(_){} renderDock(); }
+});
+
+/* ===== ประวัติฤกษ์ ===== */
+let HIST = LS.get('fruk.hist', []); if(!Array.isArray(HIST)) HIST = [];
+let histQ = '';
+function histPersist(){
+  try{ localStorage.setItem('fruk.hist', JSON.stringify(HIST)); return true; }catch(_){ return false; }
+}
+function histSave(btn){
+  const R = buildReport(), msg = $('#pdfmsg');
+  if(!R.complete){
+    const miss = R.rows.filter(r => r.cr === null).length;
+    if(msg){ msg.className = 'cap'; msg.textContent = `ยังกรอกข้อมูลไม่ครบ (เหลือ ${th(miss)} ข้อ) กรอกให้ครบก่อนจึงเก็บประวัติได้`; }
+    return;
+  }
+  const first = S.people.find(p => (p.name || '').trim());
+  const rec = {
+    id: 'h' + Date.now(), t: Date.now(),
+    name: first ? first.name.trim() : 'ผู้ขอฤกษ์', extra: Math.max(0, S.people.filter(p => (p.name || '').trim()).length - 1),
+    date: S.date, time: timeRange(), purpose: R.p.name, total: R.c.total, band: R.b.t,
+    snap: JSON.parse(JSON.stringify({S, W, MV, LMV, PUR}))
+  };
+  HIST.unshift(rec);
+  if(!histPersist()){ HIST.shift(); if(msg){ msg.className = 'cap'; msg.textContent = 'พื้นที่จัดเก็บในเบราว์เซอร์เต็ม เก็บประวัติไม่ได้ ลองลบประวัติเก่าก่อน'; } return; }
+  btn.textContent = '✓ เก็บประวัติแล้ว'; setTimeout(() => { if(btn.isConnected) btn.textContent = 'เก็บประวัติฤกษ์นี้'; }, 2500);
+  if(msg){ msg.className = 'hint'; msg.textContent = 'เก็บไว้ในแท็บ “ประวัติฤกษ์” แล้ว'; }
+}
+function histCard(h){
+  const L = (() => { try{ const [y, m, d] = h.date.split('-').map(Number); return `วัน${WD[new Date(y, m-1, d).getDay()]}ที่ ${th(d)} ${MON[m-1]} ${th(y+543)}`; }catch(_){ return h.date || ''; } })();
+  return `<article class="kbn hcard" data-hid="${h.id}">
+    <div class="hh"><b>${esc(h.name)}${h.extra ? ` และอีก ${th(h.extra)} คน` : ''}</b><span class="hscore">${th(h.total.toFixed(1))}<small>/๑๐</small></span></div>
+    <div class="hl">${redDay(L)} · เวลา ${esc(h.time)} น.</div>
+    <div class="hl">${esc(h.purpose)} · <b>${esc(h.band)}</b></div>
+    <div class="hint">เก็บเมื่อ ${new Date(h.t).toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'})}</div>
+    <div class="actions" style="margin:6px 0 0"><button type="button" class="btn sm" data-hpdf="${h.id}">ดาวน์โหลด PDF</button><button type="button" class="btn ghost sm" data-hopen="${h.id}">เปิดในเครื่องคำนวณ</button><button type="button" class="kd" data-hdel="${h.id}">ลบ</button></div></article>`;
+}
+function histList(){
+  const box = document.getElementById('hl'); if(!box) return;
+  const q = histQ.trim().toLowerCase();
+  const items = HIST.filter(h => !q || `${h.name} ${h.purpose} ${h.date} ${h.band}`.toLowerCase().includes(q));
+  box.innerHTML = items.length ? items.map(histCard).join('') : `<p style="color:var(--muted)">${HIST.length ? 'ไม่พบประวัติที่ค้นหา' : 'ยังไม่มีประวัติ — กรอกฤกษ์ให้ครบแล้วกด “เก็บประวัติฤกษ์นี้” ที่แท็บคำนวณฤกษ์'}</p>`;
+}
+function histRender(){
+  const p = document.getElementById('histp'); if(!p) return;
+  p.innerHTML = `<div class="kbbar"><input id="hq" type="search" placeholder="ค้นหาชื่อผู้ขอฤกษ์ หรือจุดประสงค์" aria-label="ค้นหาประวัติ" value="${esc(histQ)}"><span class="hint">ทั้งหมด ${th(HIST.length)} รายการ</span></div>
+    <p id="hmsg" class="hint" role="status" style="margin:0"></p><div id="hl" class="kbgrid"></div>`;
+  histList();
+}
+async function histPdf(btn, id){
+  const h = HIST.find(x => x.id === id); if(!h) return;
+  const bak = {S, W, MV, LMV, PUR}, snap = JSON.parse(JSON.stringify(h.snap));
+  if(snap.PUR) PUR = snap.PUR;
+  S = snap.S; W = snap.W || {}; MV = snap.MV || {}; LMV = snap.LMV || {};
+  const old = btn.textContent;
+  try{ await exportPdf(btn, true, 'pdf', document.getElementById('hmsg')); }
+  finally{ S = bak.S; W = bak.W; MV = bak.MV; LMV = bak.LMV; PUR = bak.PUR; btn.disabled = false; btn.textContent = old; }
+}
+document.addEventListener('click', e => {
+  const T = e.target.closest ? e.target : e.target.parentElement; if(!T || !T.closest) return;
+  if(T.id === 'hsave'){ histSave(T); return; }
+  const pd = T.closest('[data-hpdf]'); if(pd){ histPdf(pd, pd.dataset.hpdf); return; }
+  const op = T.closest('[data-hopen]');
+  if(op){
+    if(!op.classList.contains('arm')){ op.classList.add('arm'); op.textContent = 'กดอีกครั้ง (แทนที่ข้อมูลที่กรอกอยู่)'; setTimeout(() => { if(op.isConnected){ op.classList.remove('arm'); op.textContent = 'เปิดในเครื่องคำนวณ'; } }, 3500); return; }
+    const h = HIST.find(x => x.id === op.dataset.hopen); if(!h) return;
+    const snap = JSON.parse(JSON.stringify(h.snap));
+    S = snap.S; W = snap.W || {}; MV = snap.MV || {}; LMV = snap.LMV || {};
+    if(snap.PUR){ const sp = snap.PUR.find(x => x.id === S.purpose), ix = PUR.findIndex(x => x.id === S.purpose); if(sp){ if(ix >= 0) PUR[ix] = sp; else PUR.push(sp); purPersist(); } }
+    LS.set('fruk.state', S); LS.set('fruk.weights', W); LS.set('fruk.moonv', MV); LS.set('fruk.lmoonv', LMV);
+    renderForm(); showTab('calc'); window.scrollTo(0, 0); return;
+  }
+  const dd = T.closest('[data-hdel]');
+  if(dd){
+    if(!dd.classList.contains('arm')){ dd.classList.add('arm'); dd.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => { if(dd.isConnected){ dd.classList.remove('arm'); dd.textContent = 'ลบ'; } }, 3000); return; }
+    HIST = HIST.filter(x => x.id !== dd.dataset.hdel); fdel(dd.dataset.hdel); histPersist(); histRender();
+  }
+});
+document.addEventListener('input', e => { if(e.target.id === 'hq'){ histQ = e.target.value; histList(); } });
+
+/* ===== รายชื่อลูกดวง (เก็บดวงผู้ขอฤกษ์ไว้ใช้ซ้ำ) ===== */
+var CL = LS.get('fruk.clients', []); if(!Array.isArray(CL)) CL = [];
+var clQ = '';
+function clPersist(){ try{ localStorage.setItem('fruk.clients', JSON.stringify(CL)); return true; }catch(_){ return false; } }
+function clientBar(i){
+  const p = S.people[i], opts = (CL || []).map(c => `<option value="${c.id}">${esc(c.name || 'ไม่มีชื่อ')}${c.chart ? ' · มีราศีจักร' : ''}</option>`).join('');
+  const saved = p.cid && (CL || []).some(c => c.id === p.cid);
+  return `<div class="pchart" style="gap:8px"><div class="pcb"><button type="button" class="btn ghost sm" data-csave="${i}">${saved ? '💾 อัปเดตในรายชื่อลูกดวง' : '💾 เก็บเข้ารายชื่อลูกดวง'}</button>${opts ? `<select data-cpick="${i}" aria-label="ดึงจากรายชื่อลูกดวง" style="width:auto"><option value="">ดึงจากรายชื่อที่เก็บไว้…</option>${opts}</select>` : ''}<span class="hint" id="cmsg-${i}" role="status"></span></div></div>`;
+}
+function clMsg(i, t, bad){ const el = document.getElementById('cmsg-' + i); if(el){ el.textContent = t; el.style.color = bad ? 'var(--bad)' : 'var(--muted)'; } }
+function clSave(i){
+  const p = S.people[i];
+  if(!(p.name || '').trim()){ clMsg(i, 'ใส่ชื่อผู้ขอฤกษ์ก่อนจึงเก็บได้', true); return; }
+  const rec = {id: p.cid || 'c' + Date.now(), name: p.name.trim(), date: p.date || '', btime: p.btime || '', wd: p.wd === undefined ? '' : p.wd, chart: p.chart ? JSON.parse(JSON.stringify(p.chart)) : null, t: Date.now()};
+  const k = CL.findIndex(c => c.id === rec.id);
+  if(k >= 0) CL[k] = rec; else CL.unshift(rec);
+  if(!clPersist()){ if(k < 0) CL.shift(); clMsg(i, 'พื้นที่จัดเก็บเต็ม เก็บไม่ได้', true); return; }
+  p.cid = rec.id; save(); renderPeople(); clMsg(i, 'เก็บเข้ารายชื่อแล้ว');
+}
+function clUse(id){
+  const c = CL.find(x => x.id === id); if(!c) return null;
+  return {name: c.name, date: c.date, btime: c.btime, wd: String(c.wd), cid: c.id, ...(c.chart ? {chart: JSON.parse(JSON.stringify(c.chart))} : {})};
+}
+function clCard(c){
+  const bd = (c.date ? birthLabel(c.date) : (c.wd !== '' ? 'เกิดวัน' + WDX[c.wd] : '')) + (c.btime ? ` เวลา ${th(c.btime)} น.` : '');
+  return `<article class="kbn hcard" data-cid="${c.id}"><div class="hh"><b>${esc(c.name)}</b></div>
+   <div class="hl">${redDay(bd)}</div>
+   ${c.chart && c.chart.cells.some(x => x && x.length) ? `<div class="pcc" style="margin:4px auto">${chartHtml(0, 150, 0, c.chart)}</div>` : '<div class="hint">ยังไม่มีราศีจักร</div>'}
+   <div class="actions" style="margin:6px 0 0"><button type="button" class="btn sm" data-cuse="${c.id}">ใช้กับฤกษ์นี้</button><button type="button" class="kd" data-cdel="${c.id}">ลบ</button></div></article>`;
+}
+function clList(){
+  const box = document.getElementById('cll'); if(!box) return;
+  const q = clQ.trim().toLowerCase();
+  const items = CL.filter(c => !q || (c.name || '').toLowerCase().includes(q));
+  box.innerHTML = items.length ? items.map(clCard).join('') : `<p style="color:var(--muted)">${CL.length ? 'ไม่พบรายชื่อที่ค้นหา' : 'ยังไม่มีรายชื่อ — กรอกข้อมูลผู้ขอฤกษ์ในแท็บคำนวณฤกษ์ แล้วกด “เก็บเข้ารายชื่อลูกดวง”'}</p>`;
+}
+function clRender(){
+  const p = document.getElementById('clp'); if(!p) return;
+  p.innerHTML = `<div class="kbbar"><input id="clq" type="search" placeholder="ค้นหาชื่อลูกดวง" aria-label="ค้นหารายชื่อ" value="${esc(clQ)}"><span class="hint">ทั้งหมด ${th(CL.length)} คน</span></div><div id="cll" class="kbgrid"></div>`;
+  clList();
+}
+document.addEventListener('click', e => {
+  const T = e.target.closest ? e.target : e.target.parentElement; if(!T || !T.closest) return;
+  const s = T.closest('[data-csave]'); if(s){ clSave(Number(s.dataset.csave)); return; }
+  const u = T.closest('[data-cuse]');
+  if(u){
+    const np = clUse(u.dataset.cuse); if(!np) return;
+    const dup = S.people.findIndex(p => p.cid === np.cid);
+    if(dup >= 0) S.people[dup] = np;
+    else { const blank = S.people.findIndex(p => !(p.name || '').trim() && !p.date && (p.wd === '' || p.wd === undefined) && !p.chart); if(blank >= 0) S.people[blank] = np; else S.people.push(np); }
+    save(); renderForm(); showTab('calc'); window.scrollTo(0, 0); return;
+  }
+  const d = T.closest('[data-cdel]');
+  if(d){
+    if(!d.classList.contains('arm')){ d.classList.add('arm'); d.textContent = 'กดอีกครั้งเพื่อลบ'; setTimeout(() => { if(d.isConnected){ d.classList.remove('arm'); d.textContent = 'ลบ'; } }, 3000); return; }
+    CL = CL.filter(c => c.id !== d.dataset.cdel); fdel(d.dataset.cdel); clPersist(); S.people.forEach(p => { if(p.cid === d.dataset.cdel) delete p.cid; }); save(); clRender();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset && t.dataset.cpick !== undefined && t.value){
+    const i = Number(t.dataset.cpick), np = clUse(t.value); if(!np) return;
+    S.people[i] = np; save(); renderPeople(); renderKali(); renderResult();
+  }
+});
+document.addEventListener('input', e => { if(e.target.id === 'clq'){ clQ = e.target.value; clList(); } });
+/* ===== ซิงก์ GitHub / สำรองข้อมูลทั้งหมด ===== */
+(function(){ const st = document.createElement('style'); st.textContent = '#syncp{display:grid;gap:14px}#syncp[hidden]{display:none}#syncp .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:640px){#syncp .sgrid{grid-template-columns:1fr}}#syncp textarea{width:100%;font:12px monospace;box-sizing:border-box}#syncp .smsg{min-height:1.4em;margin:0}#syncp .sbad{color:#A62B20;font-weight:600}'; document.head.appendChild(st);
+  const s = document.createElement('section'); s.id = 'syncp'; s.hidden = true; document.getElementById('clp').after(s); })();
+var DEL = LS.get('fruk.del', {}); if(!DEL || typeof DEL !== 'object' || Array.isArray(DEL)) DEL = {};
+function fdel(id){ DEL[id] = Date.now(); LS.set('fruk.del', DEL); }
+var GH = Object.assign({owner:'', repo:'', branch:'main', path:'fruk-data.json', token:'', sh:'', last:0}, LS.get('fruk.gh', {}) || {});
+function ghStore(){ LS.set('fruk.gh', GH); }
+function hash32(s){ let h = 5381; for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return String(h); }
+function setHash(){ return hash32(JSON.stringify([PUR, W, MV, LMV])); }
+function collectAll(){ return {app:'fruk-all', v:1, hist:HIST, cl:CL, kb:KB, del:DEL, set:{pur:PUR, w:W, mv:MV, lmv:LMV}}; }
+function mergeList(loc, rem, del, ok){
+  const m = new Map(); let add = 0, upd = 0;
+  loc.forEach(x => m.set(x.id, x));
+  (Array.isArray(rem) ? rem : []).forEach(x => { if(!x || !x.id || !ok(x)) return; const o = m.get(x.id);
+    if(!o){ m.set(x.id, x); add++; } else if((x.t || 0) > (o.t || 0)){ m.set(x.id, x); upd++; } });
+  const list = [...m.values()].filter(x => !(del[x.id] && del[x.id] >= (x.t || 0))).sort((a, b) => (b.t || 0) - (a.t || 0));
+  return {list, add, upd};
+}
+function applyAll(r, settingsFromRemote){
+  if(!r || typeof r !== 'object') throw new Error('bad');
+  Object.entries(r.del || {}).forEach(([k, v]) => { if(typeof v === 'number' && v > (DEL[k] || 0)) DEL[k] = v; });
+  LS.set('fruk.del', DEL);
+  const a = mergeList(HIST, r.hist, DEL, x => typeof x.total === 'number' && x.snap && typeof x.snap === 'object');
+  HIST = a.list; histPersist();
+  const b = mergeList(CL, r.cl, DEL, x => typeof x.name === 'string');
+  CL = b.list; clPersist();
+  const rk = (Array.isArray(r.kb) ? r.kb : []).map(x => x && x.id ? {id:String(x.id), title:String(x.title || ''), html:sanitizeNote(x.html || ''), tags:(x.tags || []).map(String), imgs:(x.imgs || []).filter(s => /^data:image\//.test(s)), t:+x.t || 0} : null).filter(Boolean);
+  const c = mergeList(KB, rk, DEL, () => true);
+  KB = c.list; kbSave();
+  let setNote = '';
+  const rs = r.set;
+  if(rs && Array.isArray(rs.pur) && rs.pur.length && settingsFromRemote){
+    PUR = rs.pur; W = rs.w || {}; MV = rs.mv || {}; LMV = rs.lmv || {};
+    purPersist(); LS.set('fruk.weights', W); LS.set('fruk.moonv', MV); LS.set('fruk.lmoonv', LMV);
+    if(!PUR.some(x => x.id === S.purpose)){ S.purpose = PUR[0].id; save(); }
+    renderForm(); setNote = ' · ใช้ค่าตั้งค่าจาก GitHub';
+  }
+  return `ประวัติ +${a.add}/อัป ${a.upd} · ลูกดวง +${b.add}/อัป ${b.upd} · บันทึก +${c.add}/อัป ${c.upd}${setNote}`;
+}
+function b64enc(s){ const b = new TextEncoder().encode(s); let bin = ''; for(let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); }
+function b64dec(s){ const bin = atob(s.replace(/\s/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))); }
+function ghErr(r){ const m = {401:'Token ไม่ถูกต้องหรือหมดอายุ', 403:'Token ไม่มีสิทธิ์ (ต้องเปิด Contents: Read and write) หรือเรียกถี่เกินไป', 404:'ไม่พบ repo/สาขา หรือ Token ไม่มีสิทธิ์เข้า repo นี้', 409:'ข้อมูลชนกัน', 422:'ข้อมูลชนกัน หรือชื่อสาขา/ไฟล์ไม่ถูกต้อง'}; const e = new Error(m[r.status] || ('GitHub ตอบ ' + r.status)); e.status = r.status; return e; }
+function ghReq(method, url, body, raw){
+  const h = {'Authorization':'Bearer ' + GH.token.trim(), 'Accept': raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28'};
+  if(body) h['Content-Type'] = 'application/json';
+  return fetch(url, {method, headers:h, body: body ? JSON.stringify(body) : undefined, cache:'no-store'});
+}
+const ghRepoUrl = () => `https://api.github.com/repos/${encodeURIComponent(GH.owner.trim())}/${encodeURIComponent(GH.repo.trim())}`;
+const ghFileUrl = () => ghRepoUrl() + '/contents/' + GH.path.trim().split('/').map(encodeURIComponent).join('/');
+async function ghInfo(){ const r = await ghReq('GET', ghRepoUrl()); if(!r.ok) throw ghErr(r); return r.json(); }
+async function ghPull(){
+  const u = ghFileUrl() + '?ref=' + encodeURIComponent(GH.branch.trim());
+  const r = await ghReq('GET', u);
+  if(r.status === 404) return {sha:null, txt:null};
+  if(!r.ok) throw ghErr(r);
+  const j = await r.json(); let txt;
+  if(j.content && j.encoding === 'base64') txt = b64dec(j.content);
+  else { const rr = await ghReq('GET', u, null, true); if(!rr.ok) throw ghErr(rr); txt = await rr.text(); }
+  return {sha:j.sha, txt};
+}
+async function ghSync(){
+  if(!GH.owner.trim() || !GH.repo.trim() || !GH.token.trim()) throw new Error('กรอกชื่อบัญชี, ชื่อ repo และ Token ให้ครบก่อน');
+  const info = await ghInfo();
+  if(!info.private) throw new Error('repo นี้เป็นสาธารณะ (Public) — ข้อมูลลูกดวงจะถูกเปิดให้ทุกคนเห็น จึงไม่ซิงก์ให้ ให้ใช้ repo แบบ Private');
+  for(let tries = 0; ; tries++){
+    const {sha, txt} = await ghPull();
+    let note = 'ยังไม่มีไฟล์ใน GitHub — สร้างใหม่จากเครื่องนี้';
+    if(txt){
+      const r = JSON.parse(txt);
+      const localChanged = GH.sh && GH.sh !== setHash();
+      note = applyAll(r, !localChanged);
+    }
+    const out = JSON.stringify(collectAll());
+    if(txt === out){ GH.sh = setHash(); GH.last = Date.now(); ghStore(); return note + ' · ไม่มีอะไรต้องอัปโหลด'; }
+    const res = await ghReq('PUT', ghFileUrl(), {message:'sync ' + new Date().toISOString(), content:b64enc(out), branch:GH.branch.trim(), ...(sha ? {sha} : {})});
+    if((res.status === 409 || res.status === 422) && tries < 1) continue;
+    if(!res.ok) throw ghErr(res);
+    GH.sh = setHash(); GH.last = Date.now(); ghStore();
+    return note + ' · อัปโหลดแล้ว';
+  }
+}
+function syncCount(){ return `ประวัติ ${th(HIST.length)} · ลูกดวง ${th(CL.length)} · บันทึก ${th(KB.length)}`; }
+function syncRender(){
+  const p = document.getElementById('syncp'); if(!p) return;
+  const json = JSON.stringify(collectAll());
+  p.innerHTML = `<div class="kbn"><b>ซิงก์ผ่าน GitHub</b>
+    <span class="hint">ข้อมูลในเครื่องนี้: ${syncCount()}${GH.last ? ' · ซิงก์ล่าสุด ' + new Date(GH.last).toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}) : ''}</span>
+    <div class="sgrid">
+      <label class="f">ชื่อบัญชี GitHub<input data-gh="owner" value="${esc(GH.owner)}" placeholder="เช่น thananarin" autocomplete="off"></label>
+      <label class="f">ชื่อ repo เก็บข้อมูล (ต้องเป็น Private)<input data-gh="repo" value="${esc(GH.repo)}" placeholder="เช่น fruk-data" autocomplete="off"></label>
+      <label class="f">สาขา<input data-gh="branch" value="${esc(GH.branch)}" autocomplete="off"></label>
+      <label class="f">ชื่อไฟล์<input data-gh="path" value="${esc(GH.path)}" autocomplete="off"></label>
+    </div>
+    <label class="f">Token (เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น)<input data-gh="token" type="password" value="${esc(GH.token)}" placeholder="github_pat_..." autocomplete="off"></label>
+    <div class="actions" style="margin:4px 0 0"><button type="button" class="btn" id="ghsync">⇅ ซิงก์เดี๋ยวนี้</button><button type="button" class="btn ghost" id="ghtest">ทดสอบการเชื่อมต่อ</button></div>
+    <p class="hint smsg" id="ghmsg" role="status"></p>
+    <span class="hint">ซิงก์ = ดึงข้อมูลจาก GitHub มารวมกับเครื่องนี้ (รายการที่แก้ใหม่กว่าชนะ) แล้วอัปโหลดผลรวมกลับ ใช้ได้เฉพาะเมื่อเปิดแอพจากเว็บของคุณเอง (เช่น GitHub Pages) หน้าที่โฮสต์ใน Claude เรียก GitHub ไม่ได้</span></div>
+    <div class="kbn"><b>สำรอง / นำเข้าแบบข้อความ (ใช้ได้ทุกที่)</b>
+    <span class="hint">คัดลอกข้อมูลทั้งหมด (ประวัติ ลูกดวง บันทึก จุดประสงค์ และค่าตั้งค่า) ไปวางที่เครื่องใหม่ในช่องล่าง แล้วกดนำเข้า</span>
+    <textarea readonly rows="4" id="allout">${esc(json)}</textarea>
+    <div class="actions" style="margin:4px 0 0"><button type="button" class="btn ghost sm" id="allcopy">คัดลอกข้อมูลสำรอง</button><label class="btn ghost sm" style="cursor:pointer">เลือกไฟล์สำรอง<input type="file" accept=".json,application/json" hidden id="allfile"></label></div>
+    <textarea rows="4" id="allin" placeholder="วางข้อมูลสำรองที่นี่"></textarea>
+    <div class="actions" style="margin:4px 0 0"><button type="button" class="btn sm" id="allimp">นำเข้า (รวมกับข้อมูลในเครื่อง)</button><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="allset" checked> ใช้ค่าตั้งค่า/จุดประสงค์จากข้อมูลที่นำเข้าด้วย</label></div>
+    <p class="hint smsg" id="allmsg" role="status"></p></div>`;
+}
+function ghSay(id, t, bad){ const el = document.getElementById(id); if(el){ el.textContent = t; el.className = 'hint smsg' + (bad ? ' sbad' : ''); } }
+function ghFail(id, err){ ghSay(id, err instanceof TypeError ? 'เชื่อมต่อ GitHub ไม่ได้ — หน้านี้ถูกจำกัดไม่ให้เรียกเว็บอื่น (หรือไม่มีอินเทอร์เน็ต) ให้เปิดแอพจากเว็บของคุณเอง เช่น GitHub Pages' : (err && err.message || 'ผิดพลาด'), true); }
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.gh; if(k){ GH[k] = e.target.value; ghStore(); } });
+document.addEventListener('click', async e => {
+  const T = e.target.closest ? e.target : e.target.parentElement; if(!T || !T.closest) return;
+  if(T.id === 'ghtest'){
+    ghSay('ghmsg', 'กำลังทดสอบ…');
+    try{ const i = await ghInfo(); ghSay('ghmsg', i.private ? '✓ เชื่อมต่อได้ — repo ' + i.full_name + ' เป็น Private' : 'เชื่อมต่อได้ แต่ repo นี้เป็นสาธารณะ (Public) ห้ามใช้เก็บข้อมูลลูกดวง', !i.private); }catch(err){ ghFail('ghmsg', err); }
+    return;
+  }
+  if(T.id === 'ghsync'){
+    T.disabled = true; ghSay('ghmsg', 'กำลังซิงก์…');
+    try{ const n = await ghSync(); ghSay('ghmsg', '✓ ซิงก์แล้ว: ' + n); const o = document.getElementById('allout'); if(o) o.value = JSON.stringify(collectAll()); }catch(err){ ghFail('ghmsg', err); }
+    T.disabled = false; return;
+  }
+  if(T.id === 'allcopy'){ const o = document.getElementById('allout'); o.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} ghSay('allmsg', ok ? '✓ คัดลอกแล้ว' : 'คัดลอกอัตโนมัติไม่ได้ ให้กดค้างที่ช่องแล้วเลือกคัดลอกเอง', !ok); return; }
+  if(T.id === 'allimp'){ allImport(document.getElementById('allin').value); return; }
+});
+function allImport(txt){
+  try{ const r = JSON.parse(txt); if(!r || r.app !== 'fruk-all') throw new Error('ไม่ใช่ข้อมูลสำรองของแอพนี้');
+    const n = applyAll(r, !!(document.getElementById('allset') || {}).checked); ghSay('allmsg', '✓ นำเข้าแล้ว: ' + n); const o = document.getElementById('allout'); if(o) o.value = JSON.stringify(collectAll());
+  }catch(err){ ghSay('allmsg', err instanceof SyntaxError ? 'ข้อมูลไม่ถูกต้อง นำเข้าไม่ได้' : (err.message || 'นำเข้าไม่ได้'), true); }
+}
+document.addEventListener('change', async e => { if(e.target.id === 'allfile'){ const f = e.target.files[0]; e.target.value = ''; if(f) allImport(await f.text()); } });
+
+autoFill(); renderForm();
+try{ const tb = localStorage.getItem('fruk.tab'); if(tb === 'kb' || tb === 'hist' || tb === 'cl' || tb === 'sync') showTab(tb); }catch(_){}
+</script>
+
+</body></html>
