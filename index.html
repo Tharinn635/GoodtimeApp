@@ -632,7 +632,7 @@ function peopleHtml(){
     <label class="f">เกิดวัน<select data-pw="${i}"><option value="">เลือกวัน</option>${WDX.map((d, j) => `<option value="${j}"${String(p.wd) === String(j) ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
     ${S.people.length > 1 ? `<button type="button" class="btn ghost" data-pdel="${i}" aria-label="ลบผู้ขอฤกษ์คนที่ ${i+1}">ลบ</button>` : ''}
     <div class="hint pt" data-pt="${i}">${p.date ? esc(birthLabel(p.date) + birthTime(p)) : ''}</div>
-    <div class="pchart"><div class="pcb"><label class="btn ghost sm" style="cursor:pointer">${p.chart ? 'เปลี่ยนภาพ' : '+ ราศีจักรลูกดวง'}<input type="file" accept="image/*" hidden data-pcfile="${i}"></label>${p.chart ? `<button type="button" class="btn ghost sm" data-pcclr="${i}">ลบราศีจักร</button>` : ''}<button type="button" class="btn ghost sm" data-ced="${i}">${chEdit === i ? '✓ ปิดตัวพิมพ์' : '✎ พิมพ์ดาวเอง'}</button><span class="hint" id="pstat-${i}" role="status"></span></div>${chEdit === i ? chEditHtml(i) : ''}${p.chart && chEdit !== i ? `<div class="pcc">${chartHtml(0, 0, 0, p.chart)}</div>` : ''}</div>${clientBar(i)}</div>`).join('');
+    <div class="pchart"><div class="pcb">${p.chart ? `<button type="button" class="btn ghost sm" data-pcclr="${i}">ลบราศีจักร</button>` : ''}<button type="button" class="btn ghost sm" data-ced="${i}">${chEdit === i ? '✓ ปิดตัวพิมพ์' : (p.chart ? '✎ แก้ราศีจักร' : '+ ราศีจักรลูกดวง (พิมพ์ดาวเอง)')}</button><span class="hint" id="pstat-${i}" role="status"></span></div>${chEdit === i ? chEditHtml(i) : ''}${p.chart && chEdit !== i ? `<div class="pcc">${chartHtml(0, 0, 0, p.chart)}</div>` : ''}</div>${clientBar(i)}</div>`).join('');
 }
 function renderPeople(){ const el = document.querySelector('#people'); if(el) el.innerHTML = peopleHtml(); }
 const wOf = it => (W[it.k] ?? it.w);
@@ -1411,7 +1411,7 @@ document.addEventListener('click', e => {
       clearTimeout(Number(t.dataset.armed));
       (t.dataset.clr === 'all' ? ['day','time','star'] : [t.dataset.clr]).forEach(clearSection);
       if(t.dataset.clr === 'all'){
-        S.note = ''; S.l10note = ''; S.l10img = '';
+        S.note = ''; S.l10note = ''; S.l10img = ''; S.l10chart = null;
         S.chart = {v:3, cells:Array.from({length:12}, () => [])}; chartImg = ''; LS.set('fruk.chartimg', '');
       }
       save(); renderForm();
@@ -1531,12 +1531,9 @@ function chartHtml(px, fixed, noLeg, ch){
 }
 function chartStatus(t, bad, pi){ const el = $(pi == null ? '#cstat' : `#pstat-${pi}`); if(el){ el.textContent = t || ''; el.style.color = bad ? 'var(--bad)' : 'var(--muted)'; } }
 function chartCard(){
-  return `<section class="card"><header><h2>ราศีจักรดวงฤกษ์</h2></header>
-   <div class="hint">อัปโหลดภาพราศีจักร ระบบจะอ่านดาวและลัคนาจากภาพ แล้ววาดผังใหม่ให้สวยในใบสรุปและ PDF (ภาพต้นฉบับไม่ถูกใส่ใน PDF)</div>
-   <div class="actions" style="margin-top:8px"><label class="btn" style="cursor:pointer">เลือกภาพราศีจักร<input type="file" id="cfile" accept="image/*" style="display:none"></label><button type="button" class="btn ghost" id="cclear">ล้างราศีจักร</button><button type="button" class="btn ghost" id="cedit">${chEdit === 'main' ? '✓ ปิดตัวพิมพ์' : '✎ พิมพ์ดาวเอง'}</button></div>
-   <div class="hint" id="cstat" role="status" style="margin-top:6px"></div>
-   <div class="cimg" id="cimg">${chartImgHtml()}</div>
-   ${chEdit === 'main' ? chEditHtml('main') : `<div id="cprev" style="max-width:360px;margin:0 auto">${chartHtml(360)}</div>`}${noteCard()}</section>`;
+  return `<section class="card"><header><h2>ราศีจักรดวงฤกษ์</h2><button type="button" class="btn ghost sm" id="cclear">ล้างราศีจักร</button></header>
+   <div class="hint">พิมพ์เลขดาวลงในช่องของแต่ละราศี ผังตรงกลางจะวาดให้ทันที และใช้ในใบสรุปกับ PDF</div>
+   ${chEditHtml('main')}${noteCard()}</section>`;
 }
 function chartImgHtml(){ return chartImg ? `<img src="${chartImg}" alt="ภาพราศีจักรที่อัปโหลด"><button type="button" class="btn ghost sm" id="cimgdel" style="margin-top:6px">ลบภาพ</button>` : ''; }
 
@@ -1544,7 +1541,7 @@ function chartImgHtml(){ return chartImg ? `<img src="${chartImg}" alt="ภา�
 var chEdit = null;
 const CED_POS = {1:[1,2], 0:[1,3], 11:[1,4], 2:[2,1], 3:[3,1], 4:[4,1], 5:[5,2], 6:[5,3], 7:[5,4], 10:[2,5], 9:[3,5], 8:[4,5]};
 function chEditHtml(key){
-  const ch = key === 'main' ? S.chart : (S.people[key].chart || {v:3, cells:Array.from({length:12}, () => [])});
+  const ch = key === 'main' ? S.chart : key === 'l10' ? (S.l10chart || {v:3, cells:Array.from({length:12}, () => [])}) : (S.people[key].chart || {v:3, cells:Array.from({length:12}, () => [])});
   const cells = SIGNS.map((g, i) => { const [r, c] = CED_POS[i]; const v = ((ch.cells && ch.cells[i]) || []).map(t => t === 'ลั' ? 'ล' : t).join('');
     return `<label class="cedc" style="grid-row:${r};grid-column:${c}">${g}<input type="text" data-cedk="${key}" data-cedc="${i}" value="${esc(v)}" autocomplete="off" aria-label="ดาวในราศี${g}"></label>`; }).join('');
   return `<div class="hint" style="margin-top:8px">พิมพ์เลขดาวติดกันในแต่ละราศี เช่น <b>146</b> · ลัคนาพิมพ์ <b>ล</b> เช่น <b>2ล</b> · เว้นว่างถ้าไม่มี (ดาว ๐ = มฤตยู) ผังตรงกลางอัปเดตทันที</div>
@@ -1560,10 +1557,11 @@ document.addEventListener('input', e => {
   const key = t.dataset.cedk, idx = Number(t.dataset.cedc);
   let ch;
   if(key === 'main') ch = S.chart;
+  else if(key === 'l10'){ if(!S.l10chart) S.l10chart = {v:3, cells:Array.from({length:12}, () => [])}; ch = S.l10chart; }
   else { const p = S.people[Number(key)]; if(!p.chart) p.chart = {v:3, cells:Array.from({length:12}, () => [])}; ch = p.chart; }
   ch.cells[idx] = toTokens(t.value); save();
   const pv = document.getElementById('ced-prev-' + key); if(pv) pv.innerHTML = chartHtml(0, 176, 0, ch);
-  if(key === 'main') renderResult(); else renderDock();
+  if(key === 'main') renderResult(); else if(key !== 'l10') renderDock();
 });
 function chartChanged(){ save(); const pv = $('#cprev'); if(pv) pv.innerHTML = chartHtml(360); renderResult(); }
 async function readChart(file, pi){
@@ -1762,9 +1760,8 @@ document.addEventListener('paste', e => {
 /* ===== ดวงฤกษ์ : ๑๐ ลัคนา (รูป + หมายเหตุ ไปอยู่หน้า ๓ ของ PDF) ===== */
 function l10Card(){
   return `<section class="card" id="sec-l10"><header><h2>ดวงฤกษ์ : ๑๐ ลัคนา</h2></header>
-   <div class="hint">ใส่รูปและหมายเหตุได้ (ไม่บังคับ) ถ้ากรอก ส่วนนี้จะไปอยู่เป็นหน้า ๓ ของ PDF</div>
-   <div class="actions" style="margin-top:8px"><label class="btn" style="cursor:pointer">+ เพิ่มรูปภาพ<input type="file" id="l10file" accept="image/*" style="display:none"></label><span id="l10btn">${l10BtnHtml()}</span></div>
-   <div class="cimg" id="l10img">${l10ImgHtml()}</div>
+   <div class="hint">พิมพ์ดาวของดวง ๑๐ ลัคนา และหมายเหตุได้ (ไม่บังคับ) ถ้ากรอก ส่วนนี้จะไปอยู่เป็นหน้า ๓ ของ PDF</div>
+   ${chEditHtml('l10')}
    ${noteCard('l10note', 'หมายเหตุ', 'พิมพ์ได้หลายบรรทัด ใส่ตัวหนา ตัวเอียง สี และรายการได้ เหมือนหมายเหตุจากอาจารย์')}</section>`;
 }
 const l10ImgHtml = () => S.l10img ? `<img src="${S.l10img}" alt="รูปดวงฤกษ์ ๑๐ ลัคนา">` : '';
@@ -1789,10 +1786,11 @@ document.addEventListener('change', async e => {
 document.addEventListener('click', e => { if(e.target.id === 'l10del'){ S.l10img = ''; save(); l10Refresh(); } });
 function pdfPage3(){
   const nh = noteHtml('l10note');
-  if(!S.l10img && !nh) return '';
+  const l10f = S.l10chart && S.l10chart.cells.some(c => c && c.length);
+  if(!S.l10img && !l10f && !nh) return '';
   return `<div class="pdfp"><div class="eb">ผลวิเคราะห์ฤกษ์</div><h1>ดวงฤกษ์ : ๑๐ ลัคนา</h1>
    <div class="dt">${esc(dateTh())}</div><div class="hr"></div>
-   ${S.l10img ? `<div class="l10pic"><img src="${S.l10img}" alt=""></div>` : ''}
+   ${l10f ? `<div class="l10pic"><div style="width:520px;margin:0 auto">${chartHtml(0, 520, true, S.l10chart)}</div></div>` : ''}${S.l10img ? `<div class="l10pic"><img src="${S.l10img}" alt=""></div>` : ''}
    ${nh ? `<div class="note"><h3>หมายเหตุ</h3><div class="nb">${nh}</div></div>` : ''}</div>`;
 }
 
@@ -2513,7 +2511,7 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden){ if(ghDirty){ clearTimeout(ghTimer); ghTimer = null; ghRun(false); } }
   else if(Date.now() - (GH.last || 0) > 120000) ghSchedule(500);
 });
-var APP_VER = 'v1.5', APP_BUILD = '19 ธ.ค. 2569 · พิมพ์ราศีจักรเองได้';
+var APP_VER = 'v1.6', APP_BUILD = '19 ธ.ค. 2569 · เอาปุ่มอัปโหลดรูปออก พิมพ์ดาวเองทั้งหมด';
 { const v = document.getElementById('appver'); if(v) v.textContent = 'เวอร์ชัน ' + APP_VER + ' (' + APP_BUILD + ')'; }
 tokBanner(); badge();
 if(GH.auto !== false && ghReady()) setTimeout(() => ghRun(false), 800);
